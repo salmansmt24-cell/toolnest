@@ -21,10 +21,10 @@ export default function ToolRunner({slug}:{slug:string}){
  case 'meta-tag-preview':result=`<title>${title.replaceAll('&','&amp;').replaceAll('<','&lt;')}</title>\n<meta name="description" content="${desc.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}" />`;break;
  case 'robots-txt-generator':result=`User-agent: ${agent.replace(/[\r\n]/g,'')}\n${allow?'Allow':'Disallow'}: ${path.replace(/[\r\n]/g,'')}\n`;break;
  default:throw Error('Unknown tool');}setOutput(result)}
- }catch(e){setError(e instanceof Error?e.message:'Could not process the input.')}finally{setBusy(false);if(progress<100&& !error){setProgress(100);setStatus('Completed.')}}}
+ }catch(e){setError(e instanceof Error?e.message:'Could not process the input.');setStatus('Processing failed — see the error message below.');setProgress(0)}finally{setBusy(false)}}
  const accept=isImage?'image/jpeg,image/png,image/webp':slug==='image-to-pdf'?'image/jpeg,image/png':'application/pdf';
  return <section className="panel space-y-5" aria-label="Tool workspace">
- {isFile&&<FileUploadPanel files={files} onFilesChange={setFiles} accept={accept} multiple={slug==='merge-pdf'||slug==='image-to-pdf'} imageMode={isImage||slug==='image-to-pdf'} progress={progress} status={status}/ >}
+ {isFile&&<FileUploadPanel files={files} onFilesChange={next=>{setFiles(next);setProgress(0);setStatus('')}} accept={accept} multiple={slug==='merge-pdf'||slug==='image-to-pdf'} imageMode={isImage||slug==='image-to-pdf'} progress={progress} status={status}/ >}
  {slug==='image-compressor'&&<label className="block">Quality: {quality}%<input className="w-full" type="range" min="10" max="100" value={quality} onChange={e=>setQuality(+e.target.value)}/><p className="text-xs text-slate-500">Exports JPEG; transparency becomes white.</p></label>}
  {slug==='image-resizer'&&<div className="grid grid-cols-2 gap-3"><label>Width<input className="field mt-1" type="number" min="1" value={width} onChange={e=>setWidth(+e.target.value)}/></label><label>Height<input className="field mt-1" type="number" min="1" value={height} onChange={e=>setHeight(+e.target.value)}/></label></div>}
  {slug==='split-pdf'&&<label className="block">Pages (e.g. 1,3-5)<input className="field mt-2" value={pages} onChange={e=>setPages(e.target.value)}/></label>}
