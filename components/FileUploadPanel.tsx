@@ -16,7 +16,7 @@ export default function FileUploadPanel({files,onFilesChange,accept,multiple,ima
     onFilesChange(multiple ? [...files,...picked] : picked.slice(0,1));
   };
   return <div className="space-y-4">
-    <label className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 px-5 py-8 text-center transition hover:border-blue-500 hover:bg-blue-50 dark:border-blue-900 dark:bg-blue-950/20">
+    <label className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 px-5 py-8 text-center transition hover:border-blue-500 hover:bg-blue-50 dark:border-blue-900 dark:bg-blue-950/20" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();add(e.dataTransfer.files)}}>
       <UploadCloud className="mb-2 text-blue-600" size={30}/>
       <span className="font-semibold">{files.length ? "Add or replace files" : "Choose files or drop them here"}</span>
       <span className="mt-1 text-xs text-slate-500">Your files stay in this browser unless a tool says otherwise.</span>
