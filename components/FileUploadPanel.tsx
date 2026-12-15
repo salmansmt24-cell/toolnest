@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { FileImage, FileText, X, UploadCloud, CheckCircle2 } from "lucide-react";
+import { FileText, X, UploadCloud, CheckCircle2 } from "lucide-react";
 
 type Props = { files: File[]; onFilesChange: (files: File[]) => void; accept: string; multiple: boolean; imageMode: boolean; progress: number; status: string };
 export default function FileUploadPanel({files,onFilesChange,accept,multiple,imageMode,progress,status}:Props) {
