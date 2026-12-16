@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import QRCode from "qrcode";
-import jsQR from "jsqr";
-
+ 
 export default function ExtraTools({ slug }: { slug: string }) {
   const [value,setValue]=useState("https://toolnest-black.vercel.app");
   const [qr,setQr]=useState("");
@@ -20,6 +18,7 @@ export default function ExtraTools({ slug }: { slug: string }) {
     setBusy(true);setError("");setQr("");setStatus("QR Code তৈরি করা হচ্ছে…");
     try {
       if(!value.trim()) throw new Error("QR Code-এর জন্য Text বা URL লিখুন।");
+      const QRCode = (await import("qrcode")).default;
       setQr(await QRCode.toDataURL(value.trim(),{width:360,margin:2,errorCorrectionLevel:"M"}));setStatus("সফল হয়েছে — QR Code Preview প্রস্তুত।");
     } catch(e) { setError(e instanceof Error?e.message:"QR Code তৈরি করা যায়নি।");setStatus("QR Code তৈরি হয়নি — ইনপুট যাচাই করে আবার চেষ্টা করুন।"); } finally { setBusy(false); }
   }
@@ -37,6 +36,7 @@ export default function ExtraTools({ slug }: { slug: string }) {
       const ctx=canvas.getContext("2d");if(!ctx){cleanup();throw new Error("ছবি পড়া যায়নি।");}
       ctx.drawImage(source,0,0);cleanup();
       const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const jsQR = (await import("jsqr")).default;
       const code=jsQR(pixels.data,pixels.width,pixels.height);
       setScan(code?.data||"এই ছবিতে QR Code শনাক্ত করা যায়নি।");setStatus(code?"সফল — QR Code থেকে তথ্য পাওয়া গেছে।":"স্ক্যান শেষ — ছবিতে QR Code পাওয়া যায়নি।");
     } catch(e) { setError(e instanceof Error?e.message:"QR Scan করা যায়নি।");setStatus("স্ক্যান সম্পন্ন হয়নি — অন্য ছবি দিয়ে চেষ্টা করুন।"); } finally { setBusy(false); }
