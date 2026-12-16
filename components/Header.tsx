@@ -1,3 +1,29 @@
 "use client";
-import Link from 'next/link';import {useState} from 'react';import {Menu,X,Wrench} from 'lucide-react';
-export default function Header(){const [open,setOpen]=useState(false);return <header className="bg-white border-b border-slate-200"><div className="max-w-6xl mx-auto px-5 h-18 flex items-center justify-between"><Link href="/" className="font-black text-xl flex items-center gap-2"><span className="bg-blue-600 text-white p-2 rounded-xl"><Wrench size={20}/></span>ToolNest</Link><nav className="hidden md:flex gap-7 text-sm font-semibold"><Link href="/tools">All Tools</Link><Link href="/categories">Categories</Link><Link href="/about">About</Link><Link href="/contact">Contact</Link></nav><button aria-label="Toggle navigation" aria-expanded={open} className="md:hidden" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div>{open&&<nav className="md:hidden px-5 pb-5 flex flex-col gap-4">{[['All Tools','/tools'],['Categories','/categories'],['About','/about'],['Contact','/contact']].map(([n,h])=><Link key={h} href={h} onClick={()=>setOpen(false)}>{n}</Link>)}</nav>}</header>}
+import Link from "next/link";
+import { useState } from "react";
+import { Menu, X, Wrench, Search, ArrowUpRight } from "lucide-react";
+import ThemeToggle from "./ThemeToggle";
+
+const links = [["All Tools", "/tools"], ["Categories", "/categories"], ["About", "/about"], ["Contact", "/contact"]];
+
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-[#fbfcf9]/90 backdrop-blur-xl dark:border-slate-700/70 dark:bg-[#0c1724]/90">
+      <div className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-4 px-5">
+        <Link href="/" className="group flex shrink-0 items-center gap-3">
+          <span className="rounded-2xl bg-[#1d5b43] p-2.5 text-white shadow-md shadow-emerald-950/15 transition group-hover:rotate-[-5deg]"><Wrench size={21}/></span>
+          <span><span className="block text-xl font-black tracking-tight text-[#173b2e] dark:text-white">ToolNest<span className="text-emerald-600">.</span></span><span className="-mt-0.5 block text-[10px] font-semibold tracking-[.14em] text-slate-400">TOOLS FOR EVERYDAY</span></span>
+        </Link>
+        <nav className="hidden items-center gap-1 md:flex">{links.map(([name,href])=><Link key={href} href={href} className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-200">{name}</Link>)}</nav>
+        <div className="flex items-center gap-2">
+          <Link href="/tools" aria-label="Find a tool" className="hidden rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 sm:inline-flex"><Search size={18}/></Link>
+          <ThemeToggle/>
+          <Link href="/tools" className="hidden items-center gap-2 rounded-xl bg-[#1d5b43] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#174a36] sm:inline-flex">Find a tool <ArrowUpRight size={16}/></Link>
+          <button aria-label="Toggle navigation" aria-expanded={open} className="rounded-xl border border-slate-200 p-2.5 text-slate-700 dark:border-slate-700 dark:text-slate-200 md:hidden" onClick={()=>setOpen(!open)}>{open?<X size={20}/>:<Menu size={20}/>}</button>
+        </div>
+      </div>
+      {open&&<nav className="border-t border-slate-100 bg-[#fbfcf9] px-5 py-3 dark:border-slate-700 dark:bg-[#0c1724] md:hidden">{links.map(([name,href])=><Link key={href} href={href} className="block rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-emerald-50 dark:text-slate-200 dark:hover:bg-slate-800" onClick={()=>setOpen(false)}>{name}</Link>)}</nav>}
+    </header>
+  );
+}
