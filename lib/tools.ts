@@ -30,6 +30,10 @@ export const tools: Tool[] = [
  ['password-generator','Password Generator','developer','Generate a strong random password in your browser.'],
  ['url-encoder-decoder','URL Encoder / Decoder','developer','Encode or decode URL components safely.'],
  ['color-picker','Color Picker','developer','Choose a color and copy its HEX, RGB and HSL values.'],
- ['html-formatter','HTML Formatter','developer','Format HTML markup with readable indentation.']
+ ['html-formatter','HTML Formatter','developer','Format HTML markup with readable indentation.'],
+ ['qr-code-generator','QR Code Generator','developer','Create downloadable QR codes from text or URLs.'],
+ ['qr-code-scanner','QR Code Scanner','image','Read QR codes from uploaded images.'],
+ ['currency-converter','Currency Converter','text','Convert currencies using current reference exchange rates.'],
+ ['pdf-compressor','PDF Compressor','pdf','Optimize PDF structure and compare output file size.']
 ].map(([slug,name,category,description])=>({slug,name,category:category as Category,description,keywords:[name.toLowerCase(),'free online tool']}));
 export const getTool = (slug:string) => tools.find(t=>t.slug===slug);
