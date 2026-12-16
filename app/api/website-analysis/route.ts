@@ -93,7 +93,7 @@ function decodeEntities(value: string): string {
 }
 function attr(tag: string, name: string): string {
   const match = tag.match(new RegExp("\\b" + name + "\\s*=\\s*([\\x22\\x27])(.*?)\\1", "i"));
-  return decodeEntities(match?.[1] ?? match?.[2] ?? "");
+  return decodeEntities(match?.[2] ?? "");
 }
 function cleanText(html: string): string {
   return decodeEntities(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).slice(0, 500);
