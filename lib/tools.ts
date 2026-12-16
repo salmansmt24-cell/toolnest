@@ -11,7 +11,7 @@ export const tools: Tool[] = [
  ['image-compressor','Image Compressor','image','Compress images with adjustable JPEG/WebP quality.'],
  ['image-cropper','Image Cropper','image','Crop an image to custom dimensions in your browser.'],
  ['image-rotator','Image Rotator','image','Rotate an image by 90, 180 or 270 degrees.'],
- ['image-resizer','Image Resizer','image','Resize images to custom dimensions.'],
+ ['image-resizer','Image Resizer','image','Reduce image file size while keeping original dimensions, or resize dimensions when needed.'],
  ['jpg-to-png','JPG to PNG','image','Convert JPG images to PNG.'],
  ['png-to-webp','PNG to WebP','image','Convert PNG images to WebP.'],
  ['merge-pdf','Merge PDF','pdf','Combine PDF files into one document.'],
