@@ -19,7 +19,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   }
   const Icon = categoryIcon[tool.category] || Search;
   return <Link href={"/tools/" + tool.slug} onClick={() => {
-    try { const old = JSON.parse(localStorage.getItem("toolnest-recent") || "[]") as string[]; localStorage.setItem("toolnest-recent", JSON.stringify([tool.slug, ...old.filter(item => item !== tool.slug)].slice(0, 8)); } catch {}
+    try { const old = JSON.parse(localStorage.getItem("toolnest-recent") || "[]") as string[]; localStorage.setItem("toolnest-recent", JSON.stringify([tool.slug, ...old.filter(item => item !== tool.slug)].slice(0, 8))); } catch {}
   }} className="group flex items-center gap-4 rounded-xl border-b border-slate-200/80 px-3 py-4 transition hover:bg-emerald-50/70 dark:border-slate-700 dark:hover:bg-emerald-950/20 sm:px-4">
     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"><Icon size={20}/></span>
     <span className="min-w-0 flex-1">
