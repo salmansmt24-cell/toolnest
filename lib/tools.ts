@@ -20,6 +20,8 @@ const entries:[string,string,Category,string,string[]][]=[
  ['split-pdf','Split PDF','pdf','Extract a selection of pages into a PDF.',['extract pdf pages']],
  ['image-to-pdf','Image to PDF','pdf','Create a PDF from JPG or PNG images.',['photo to pdf']],
  ['pdf-rotate','Rotate PDF Pages','pdf','Rotate every page in a PDF and download the corrected file.',['rotate pdf on iphone']],
+ ['pdf-page-organizer','Reorder / Delete PDF Pages','pdf','Reorder PDF pages or remove unwanted pages by choosing the page sequence to keep.',['rearrange pdf pages','delete pdf pages']],
+ ['pdf-watermark','PDF Watermark','pdf','Add a text watermark to every page of a PDF.',['stamp pdf','pdf text watermark']],
  ['word-counter','Word Counter','text','Count words, characters and sentences.',['count words']],
  ['case-converter','Case Converter','text','Convert text between letter cases.',['uppercase lowercase']],
  ['remove-duplicate-lines','Remove Duplicate Lines','text','Remove repeated lines while preserving order.',['clean text']],
