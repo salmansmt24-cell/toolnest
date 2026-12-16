@@ -66,7 +66,7 @@ async function safeFetch(input: string, maxBytes = MAX_HTML, allowText = false):
     }
     const contentType = response.headers.get("content-type") || "";
     if (!response.ok) { await response.body?.cancel(); throw new Error("Website returned HTTP " + response.status + ". It may block automated requests."); }
-    const acceptedType = allowText ? /(text\\/(html|plain|xml)|application\\/(xhtml\\+xml|xml))/i : /(text\\/html|application\\/xhtml\\+xml)/i;
+    const acceptedType = allowText ? /(text\/(html|plain|xml)|application\/(xhtml\+xml|xml))/i : /(text\/html|application\/xhtml\+xml)/i;
     if (!acceptedType.test(contentType)) { await response.body?.cancel(); throw new Error(allowText ? "This URL did not return readable text or XML." : "This URL did not return an HTML webpage. Enter a public website page URL."); }
     const declared = Number(response.headers.get("content-length") || 0);
     if (declared > maxBytes) { await response.body?.cancel(); throw new Error("The webpage is too large to inspect safely (limit 1.5 MB)."); }
