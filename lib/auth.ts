@@ -5,7 +5,7 @@ import { APIError } from "better-auth/api";
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL is required.");
 
-const pool = new Pool({
+export const pool = new Pool({
   connectionString,
   max: 5,
   ssl: connectionString.includes("localhost") ? undefined : { rejectUnauthorized: true },
