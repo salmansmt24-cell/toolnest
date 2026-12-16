@@ -23,14 +23,20 @@ export default function ImageEditTools({ slug }: { slug: string }) {
       const sourceUrl = URL.createObjectURL(file);
       const image = new Image();
       image.src = sourceUrl;
-      await new Promise<void>((resolve, reject) => {
-        image.onload = () => resolve();
-        image.onerror = () => reject(new Error("ছবিটি খোলা যায়নি।"));
-      });
+      try {
+        await new Promise<void>((resolve, reject) => {
+          image.onload = () => resolve();
+          image.onerror = () => reject(new Error("ছবিটি খোলা যায়নি।"));
+        });
+      } catch (error) {
+        URL.revokeObjectURL(sourceUrl);
+        throw error;
+      }
       setProgress(35); setStatus("ছবির মাত্রা প্রস্তুত হচ্ছে…");
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("এই ব্রাউজারে Canvas সমর্থিত নয়।");
+      if (!ctx) { URL.revokeObjectURL(sourceUrl); throw new Error("এই ব্রাউজারে Canvas সমর্থিত নয়।"); }
+      if (image.naturalWidth * image.naturalHeight > 40000000) { URL.revokeObjectURL(sourceUrl); throw new Error("ছবিটি অনেক বড়। ৪০ মেগাপিক্সেলের নিচে ছবি ব্যবহার করুন।"); }
       if (slug === "image-rotator") {
         canvas.width = rotation % 180 === 0 ? image.naturalWidth : image.naturalHeight;
         canvas.height = rotation % 180 === 0 ? image.naturalHeight : image.naturalWidth;
