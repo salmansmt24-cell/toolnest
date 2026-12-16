@@ -6,6 +6,7 @@ import AdminSignOut from "@/components/AdminSignOut";
 import AdminToolsManager from "@/components/AdminToolsManager";
 import AdminAnalytics from "@/components/AdminAnalytics";
 import AdminFeedbackManager from "@/components/AdminFeedbackManager";
+import AdminAdsManager from "@/components/AdminAdsManager";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export default async function AdminPage() {
       </div>
       <AdminAnalytics />
       <AdminFeedbackManager />
+      <AdminAdsManager />
       <AdminToolsManager />
       <section className="panel p-6 mt-8">
         <h2 className="text-xl font-bold">ক্যাটাগরি ব্যবস্থাপনা</h2>
