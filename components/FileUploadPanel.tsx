@@ -73,13 +73,13 @@ export default function FileUploadPanel({
   return (
     <div className="space-y-4">
       <label
-        className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 px-5 py-8 text-center transition hover:border-blue-500 hover:bg-blue-50 dark:border-blue-900 dark:bg-blue-950/20"
+        className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 px-5 py-8 text-center transition hover:border-emerald-500 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/20"
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => { event.preventDefault(); add(event.dataTransfer.files); }}
       >
-        <UploadCloud className="mb-2 text-blue-600" size={30} />
+        <UploadCloud className="mb-2 text-emerald-700 dark:text-emerald-300" size={30} />
         <span className="font-semibold">{files.length ? "আরও ফাইল যোগ করুন" : "ফাইল নির্বাচন করুন অথবা এখানে টেনে আনুন"}</span>
-        <span className="mt-1 text-xs text-slate-500">সর্বোচ্চ ২৫ MB প্রতি ফাইল। আপনার ফাইল এই ব্রাউজারেই থাকে, যদি না টুলে অন্য কিছু বলা থাকে।</span>
+        <span className="mt-1 text-xs text-slate-500">সমর্থিত: {accept.replaceAll("image/","").replaceAll("application/","").replaceAll(","," / ")} · সর্বোচ্চ ২৫ MB প্রতি ফাইল</span>
         <input
           className="sr-only"
           type="file"
@@ -98,7 +98,7 @@ export default function FileUploadPanel({
       {files.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <b className="text-sm">নির্বাচিত ফাইল ({files.length})</b>
+            <div><b className="text-sm">আপনার নির্বাচিত ফাইল ({files.length})</b><p className="text-xs text-slate-500">এগুলোই পরবর্তী ধাপে প্রসেস করা হবে।</p></div>
             <button type="button" className="text-xs font-semibold text-red-600" onClick={() => { onFilesChange([]); setValidationError(""); }}>
               সব সরান
             </button>
@@ -130,15 +130,15 @@ export default function FileUploadPanel({
       )}
 
       {status && (
-        <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-900" aria-live="polite">
-          <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="font-semibold">{status}</span>
-            <span className="tabular-nums text-slate-500">{progress}%</span>
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/25" aria-live="polite" aria-atomic="true">
+          <div className="flex items-start gap-3">
+            {progress === 100 ? <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-600" /> : <span className="mt-1 h-3 w-3 shrink-0 animate-pulse rounded-full bg-emerald-600" />}
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-emerald-950 dark:text-emerald-100">{status}</p>
+              <p className="mt-1 text-xs text-emerald-800/80 dark:text-emerald-200/80">{progress === 100 ? "ফলাফল প্রস্তুত। নিচে দেখুন বা ডাউনলোড করুন।" : "কাজটি আপনার ব্রাউজারে চলছে। পরবর্তী অবস্থা এখানে দেখানো হবে।"}</p>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-emerald-200 dark:bg-emerald-900"><div className={progress === 100 ? "h-full w-full rounded-full bg-emerald-600" : "h-full w-1/3 animate-pulse rounded-full bg-emerald-600"} /></div>
+            </div>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-            <div className="h-full rounded-full bg-blue-600 transition-all duration-300" style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} />
-          </div>
-          {progress === 100 && <p className="mt-2 flex items-center gap-1 text-xs text-green-700"><CheckCircle2 size={14} /> কাজ সম্পন্ন হয়েছে</p>}
         </div>
       )}
     </div>
