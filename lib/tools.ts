@@ -8,7 +8,7 @@ export const categories: {slug:Category;name:string;description:string}[] = [
  {slug:'seo',name:'SEO Tools',description:'Prepare search previews and crawler directives.'}
 ];
 export const tools: Tool[] = [
- ['image-compressor','Image Compressor','image','Compress images with adjustable JPEG/WebP quality.'],
+ ['image-compressor','Image Compressor','image','Compress images into high-quality WebP while preserving transparency.'],
  ['image-cropper','Image Cropper','image','Crop an image to custom dimensions in your browser.'],
  ['image-rotator','Image Rotator','image','Rotate an image by 90, 180 or 270 degrees.'],
  ['image-resizer','Image Resizer','image','Reduce image file size while keeping original dimensions, or resize dimensions when needed.'],
