@@ -30,10 +30,12 @@ export default function ExtraTools({ slug }: { slug: string }) {
     setBusy(true);setStatus("ছবি পড়া হচ্ছে এবং QR Code খোঁজা হচ্ছে…");
     try {
       if(file.size>15*1024*1024) throw new Error("ছবির সাইজ ১৫ MB-এর মধ্যে রাখুন।");
-      const bitmap=await createImageBitmap(file);
-      const canvas=document.createElement("canvas");canvas.width=bitmap.width;canvas.height=bitmap.height;
-      const ctx=canvas.getContext("2d");if(!ctx)throw new Error("ছবি পড়া যায়নি।");
-      ctx.drawImage(bitmap,0,0);bitmap.close();
+      let source:CanvasImageSource;let imageWidth=0;let imageHeight=0;let cleanup=()=>{};
+      if(typeof createImageBitmap==="function"){const bitmap=await createImageBitmap(file);source=bitmap;imageWidth=bitmap.width;imageHeight=bitmap.height;cleanup=()=>bitmap.close();}
+      else{const objectUrl=URL.createObjectURL(file);const image=new Image();image.src=objectUrl;await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error("ছবিটি খোলা যায়নি।"));});source=image;imageWidth=image.naturalWidth;imageHeight=image.naturalHeight;cleanup=()=>URL.revokeObjectURL(objectUrl);}
+      const canvas=document.createElement("canvas");canvas.width=imageWidth;canvas.height=imageHeight;
+      const ctx=canvas.getContext("2d");if(!ctx){cleanup();throw new Error("ছবি পড়া যায়নি।");}
+      ctx.drawImage(source,0,0);cleanup();
       const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
       const code=jsQR(pixels.data,pixels.width,pixels.height);
       setScan(code?.data||"এই ছবিতে QR Code শনাক্ত করা যায়নি।");setStatus(code?"সফল — QR Code থেকে তথ্য পাওয়া গেছে।":"স্ক্যান শেষ — ছবিতে QR Code পাওয়া যায়নি।");
