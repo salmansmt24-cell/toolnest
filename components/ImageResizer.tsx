@@ -8,7 +8,7 @@ const formatSize = (bytes: number) => bytes < 1024 * 1024 ? (bytes / 1024).toFix
 
 export default function ImageResizer() {
   const [files, setFiles] = useState<File[]>([]);
-  const [quality, setQuality] = useState(92);
+  const [quality, setQuality] = useState(96);
   const [mode, setMode] = useState<"compress" | "resize">("compress");
   const [width, setWidth] = useState(1200);
   const [height, setHeight] = useState(800);
@@ -87,7 +87,7 @@ export default function ImageResizer() {
         <button type="button" onClick={() => setMode("resize")} className={mode === "resize" ? "rounded-xl border-2 border-emerald-600 bg-emerald-50 p-4 text-left dark:bg-emerald-950/30" : "rounded-xl border border-slate-200 p-4 text-left dark:border-slate-700"}><b className="block">Dimensions পরিবর্তন</b><span className="mt-1 block text-xs text-slate-500">Width/height কমিয়ে image resize</span></button>
       </div>
       {mode === "resize" && <div className="grid gap-3 sm:grid-cols-2"><label className="text-sm font-medium">Width (px)<input className="field mt-1" type="number" min="1" max="12000" value={width} onChange={e => setWidth(Number(e.target.value))}/></label><label className="text-sm font-medium">Height (px)<input className="field mt-1" type="number" min="1" max="12000" disabled={keepRatio} value={height} onChange={e => setHeight(Number(e.target.value))}/></label><label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={keepRatio} onChange={e => setKeepRatio(e.target.checked)}/> Aspect ratio ঠিক রাখুন</label></div>}
-      <label className="block text-sm font-medium">Image quality: {quality}%<input className="mt-3 w-full accent-emerald-700" type="range" min="80" max="100" value={quality} onChange={e => setQuality(Number(e.target.value))}/><span className="mt-1 block text-xs text-slate-500">92% প্রস্তাবিত। Quality যত বেশি, file size-ও সাধারণত তত বেশি হবে।</span></label>
+      <label className="block text-sm font-medium">Image quality: {quality}%<input className="mt-3 w-full accent-emerald-700" type="range" min="85" max="100" value={quality} onChange={e => setQuality(Number(e.target.value))}/><span className="mt-1 block text-xs text-slate-500">96% প্রস্তাবিত। Quality যত বেশি, file size-ও সাধারণত তত বেশি হবে।</span></label>
       <button className="btn w-full" disabled={!files.length || busy} onClick={() => void process()}>{busy ? "ছবি প্রসেস হচ্ছে…" : "ছবি প্রসেস করুন"}</button>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     </div>
