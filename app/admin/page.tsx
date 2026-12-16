@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 import { tools, categories } from "@/lib/tools";
 import AdminSignOut from "@/components/AdminSignOut";
 import AdminToolsManager from "@/components/AdminToolsManager";
+import AdminAnalytics from "@/components/AdminAnalytics";
+import AdminFeedbackManager from "@/components/AdminFeedbackManager";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +25,8 @@ export default async function AdminPage() {
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
         {[["বিদ্যমান টুল",tools.length],["ক্যাটাগরি",categories.length],["Admin Account",1],["Database","Connected"]].map(([label,value])=><div className="panel p-5" key={label}><p className="text-sm text-slate-500">{label}</p><p className="text-2xl font-black mt-2">{value}</p></div>)}
       </div>
+      <AdminAnalytics />
+      <AdminFeedbackManager />
       <AdminToolsManager />
       <section className="panel p-6 mt-8">
         <h2 className="text-xl font-bold">ক্যাটাগরি ব্যবস্থাপনা</h2>
