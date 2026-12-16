@@ -1,6 +1,7 @@
 import type {Metadata} from "next";
 import {Sparkles, ShieldCheck, Zap} from "lucide-react";
 import SearchTools from "@/components/SearchTools";
+import InstallAppHelp from "@/components/InstallAppHelp";
 import {tools} from "@/lib/tools";
 
 export const metadata:Metadata={
@@ -21,6 +22,7 @@ export default function Page(){
         <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-slate-600 dark:text-slate-300"><span className="inline-flex items-center gap-2"><ShieldCheck size={15} className="text-emerald-700"/> Privacy-conscious</span><span className="inline-flex items-center gap-2"><Zap size={15} className="text-emerald-700"/> Quick workflows</span><span>No complicated setup</span></div>
       </div>
     </section>
+    <section className="mx-auto max-w-7xl px-5 pt-7"><InstallAppHelp/></section>
     <section className="mx-auto max-w-7xl px-5 py-12 md:py-16"><SearchTools/></section>
   </main>;
 }
