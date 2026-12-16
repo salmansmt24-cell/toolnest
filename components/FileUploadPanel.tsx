@@ -67,6 +67,15 @@ export default function FileUploadPanel({
         other.name === file.name && other.size === file.size && other.lastModified === file.lastModified
       ) === index
     );
+    if (unique.length > 20) {
+      setValidationError("একসঙ্গে সর্বোচ্চ ২০টি ফাইল নির্বাচন করুন।");
+      return;
+    }
+    const totalSize = unique.reduce((sum, file) => sum + file.size, 0);
+    if (totalSize > 100 * 1024 * 1024) {
+      setValidationError("একসঙ্গে নির্বাচিত ফাইলগুলোর মোট সাইজ ১০০ MB-এর মধ্যে রাখুন।");
+      return;
+    }
     onFilesChange(unique);
   };
 
@@ -136,7 +145,7 @@ export default function FileUploadPanel({
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-emerald-950 dark:text-emerald-100">{status}</p>
               <p className="mt-1 text-xs text-emerald-800/80 dark:text-emerald-200/80">{progress === 100 ? "ফলাফল প্রস্তুত। নিচে দেখুন বা ডাউনলোড করুন।" : "কাজটি আপনার ব্রাউজারে চলছে। পরবর্তী অবস্থা এখানে দেখানো হবে।"}</p>
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-emerald-200 dark:bg-emerald-900"><div className={progress === 100 ? "h-full w-full rounded-full bg-emerald-600" : "h-full w-1/3 animate-pulse rounded-full bg-emerald-600"} /></div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-emerald-200 dark:bg-emerald-900"><div className="h-full rounded-full bg-emerald-600 transition-[width] duration-300" style={{ width: progress + "%" }} /></div><p className="mt-1 text-right text-[11px] font-semibold tabular-nums text-emerald-800 dark:text-emerald-200">{progress}%</p>
             </div>
           </div>
         </div>
