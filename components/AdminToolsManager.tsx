@@ -35,7 +35,7 @@ export default function AdminToolsManager() {
     catch(e){setError(e instanceof Error?e.message:"টুল মুছে ফেলা যায়নি");}
   }
   return <section className="panel p-6 mt-8">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">টুল ব্যবস্থাপনা</h2><p className="text-sm text-slate-500 mt-1">Database-এ সংরক্ষিত টুল যোগ, সক্রিয়/নিষ্ক্রিয় ও মুছে ফেলো।</p></div><button onClick={()=>void load()} className="rounded-lg border px-3 py-2 text-sm">Refresh</button></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">টুল ব্যবস্থাপনা</h2><p className="text-sm text-slate-500 mt-1">Database catalog metadata manage করো। নতুন slug-এর জন্য আলাদা tool implementation প্রয়োজন; শুধু এখানে যোগ করলে কার্যকর tool page তৈরি হবে না।</p></div><button onClick={()=>void load()} className="rounded-lg border px-3 py-2 text-sm">Refresh</button></div>
     <form onSubmit={add} className="grid md:grid-cols-2 gap-3 mt-5">
       <input required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="tool-slug" value={form.slug} onChange={e=>setForm({...form,slug:e.target.value})} className="rounded-xl border bg-transparent p-3"/>
       <input required maxLength={100} placeholder="Tool name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="rounded-xl border bg-transparent p-3"/>
