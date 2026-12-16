@@ -61,6 +61,7 @@ export default function UtilityTools({ slug }: Props) {
   const [input, setInput] = useState("");
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("আপনার ইনপুট দিন বা প্রয়োজনীয় অপশন নির্বাচন করুন।");
   const [mode, setMode] = useState("encode");
   const [category, setCategory] = useState("length");
   const [from, setFrom] = useState("m");
@@ -124,8 +125,10 @@ export default function UtilityTools({ slug }: Props) {
         output = "HEX: " + color.toUpperCase() + "\nRGB: rgb(" + r + ", " + g + ", " + b + ")\nHSL: hsl(" + Math.round((hue + 360) % 360) + ", " + Math.round(saturation * 100) + "%, " + Math.round(light * 100) + "%)";
       } else throw new Error("এই টুলটি পাওয়া যায়নি।");
       setResult(output);
+      setStatus("সফল হয়েছে — ফলাফল নিচে প্রস্তুত।");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "প্রসেসিং করা যায়নি।");
+      setStatus("কাজটি সম্পন্ন হয়নি — ভুলটি ঠিক করে আবার চেষ্টা করুন।");
     }
   };
 
@@ -143,9 +146,10 @@ export default function UtilityTools({ slug }: Props) {
       </div>}
       {slug === "password-generator" && <div className="space-y-3"><label className="block">পাসওয়ার্ডের দৈর্ঘ্য: {length}<input className="w-full" type="range" min="8" max="64" value={length} onChange={(e) => setLength(Number(e.target.value))} /></label><label className="flex items-center gap-2"><input type="checkbox" checked={symbols} onChange={(e) => setSymbols(e.target.checked)} /> বিশেষ চিহ্ন যুক্ত করো</label><p className="text-xs text-slate-500">পাসওয়ার্ডটি আপনার ব্রাউজারেই Web Crypto ব্যবহার করে তৈরি হবে।</p></div>}
       {slug === "color-picker" && <div className="space-y-3"><label className="block">রং নির্বাচন<input className="mt-2 h-16 w-full cursor-pointer" type="color" value={color} onChange={(e) => setColor(e.target.value)} /></label><div className="rounded-xl p-6 text-center font-bold text-white" style={{ backgroundColor: color }}>{color.toUpperCase()}</div></div>}
-      <button className="btn" onClick={run}>ফলাফল তৈরি করুন</button>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      {result && <div aria-live="polite" className="space-y-2"><div className="flex items-center justify-between"><b>ফলাফল</b><button className="btn-secondary text-sm" onClick={() => navigator.clipboard.writeText(result)}>কপি</button></div><pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-slate-100 p-4 text-sm">{result}</pre></div>}
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/60" aria-live="polite"><p className="text-sm font-semibold">{status}</p><p className="mt-1 text-xs text-slate-500">{result ? "ফলাফল কপি করুন অথবা ইনপুট পরিবর্তন করে আবার চালান।" : "Run চাপলে ToolNest আপনার দেওয়া তথ্য অনুযায়ী ফলাফল তৈরি করবে।"}</p></div>
+      <button className="btn" onClick={run}>এখনই ফলাফল তৈরি করুন</button>
+      {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
+      {result && <div aria-live="polite" className="space-y-2 rounded-2xl border border-emerald-200 p-4 dark:border-emerald-900"><div className="flex items-center justify-between"><div><b>ফলাফল প্রস্তুত</b><p className="text-xs text-slate-500">নিচের আউটপুটটি ব্যবহার বা কপি করতে পারবেন।</p></div><button className="btn-secondary text-sm" onClick={() => navigator.clipboard.writeText(result)}>কপি</button></div><pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-slate-100 p-4 text-sm">{result}</pre></div>}
     </section>
   );
 }
