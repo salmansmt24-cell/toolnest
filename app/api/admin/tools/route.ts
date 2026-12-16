@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin";
+import { tools as starterTools, categories as starterCategories } from "@/lib/tools";
 
 export const runtime = "nodejs";
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -9,7 +10,18 @@ const categories = new Set(["image", "pdf", "text", "developer", "seo"]);
 export async function GET() {
   if (!await requireAdmin()) return NextResponse.json({ error: "অনুমতি নেই" }, { status: 401 });
   try {
-    const result = await pool.query("SELECT slug,name,category,description,keywords,enabled,sort_order FROM toolnest_tools ORDER BY sort_order,name");
+    let result = await pool.query("SELECT slug,name,category,description,keywords,enabled,sort_order FROM toolnest_tools ORDER BY sort_order,name");
+    if (result.rowCount === 0) {
+      for (let i = 0; i < starterCategories.length; i++) {
+        const category = starterCategories[i];
+        await pool.query("INSERT INTO toolnest_categories(slug,name,description,sort_order) VALUES($1,$2,$3,$4) ON CONFLICT(slug) DO NOTHING", [category.slug, category.name, category.description, i]);
+      }
+      for (let i = 0; i < starterTools.length; i++) {
+        const tool = starterTools[i];
+        await pool.query("INSERT INTO toolnest_tools(slug,name,category,description,keywords,sort_order) VALUES($1,$2,$3,$4,$5::jsonb,$6) ON CONFLICT(slug) DO NOTHING", [tool.slug, tool.name, tool.category, tool.description, JSON.stringify(tool.keywords), i]);
+      }
+      result = await pool.query("SELECT slug,name,category,description,keywords,enabled,sort_order FROM toolnest_tools ORDER BY sort_order,name");
+    }
     return NextResponse.json({ tools: result.rows });
   } catch {
     return NextResponse.json({ error: "টুলের তালিকা লোড করা যায়নি" }, { status: 500 });
