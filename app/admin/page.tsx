@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { tools, categories } from "@/lib/tools";
 import AdminSignOut from "@/components/AdminSignOut";
+import AdminToolsManager from "@/components/AdminToolsManager";
 
 export const dynamic = "force-dynamic";
 
@@ -20,16 +21,16 @@ export default async function AdminPage() {
         <AdminSignOut />
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
-        {[["মোট টুল",tools.length],["ক্যাটাগরি",categories.length],["Admin Account",1],["Database","Connected"]].map(([label,value])=><div className="panel p-5" key={label}><p className="text-sm text-slate-500">{label}</p><p className="text-2xl font-black mt-2">{value}</p></div>)}
+        {[["বিদ্যমান টুল",tools.length],["ক্যাটাগরি",categories.length],["Admin Account",1],["Database","Connected"]].map(([label,value])=><div className="panel p-5" key={label}><p className="text-sm text-slate-500">{label}</p><p className="text-2xl font-black mt-2">{value}</p></div>)}
       </div>
+      <AdminToolsManager />
       <section className="panel p-6 mt-8">
-        <h2 className="text-xl font-bold">টুল তালিকা</h2>
-        <p className="text-sm text-slate-500 mt-1">বর্তমানে টুলগুলো কোডে সংরক্ষিত। পরবর্তী ধাপে নিরাপদ Database CRUD ব্যবস্থায় স্থানান্তর করা হবে।</p>
-        <div className="mt-5 divide-y divide-slate-200 dark:divide-slate-700">
-          {tools.map(tool=><div key={tool.slug} className="py-3 flex flex-wrap justify-between gap-2"><span className="font-semibold">{tool.name}</span><span className="text-sm text-slate-500">{tool.category} · /tools/{tool.slug}</span></div>)}
+        <h2 className="text-xl font-bold">ক্যাটাগরি ব্যবস্থাপনা</h2>
+        <p className="text-sm text-slate-500 mt-1">বর্তমানে প্রাথমিক ক্যাটাগরিগুলো Database-এ সংরক্ষিত। নাম/বিবরণ পরিবর্তনের API প্রস্তুত; Dashboard UI পরবর্তী ধাপে যুক্ত হবে।</p>
+        <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {categories.map(c=><div className="rounded-xl border border-slate-200 dark:border-slate-700 p-4" key={c.slug}><p className="font-bold">{c.name}</p><p className="text-xs text-slate-500 mt-1">{c.slug}</p></div>)}
         </div>
       </section>
-      <p className="text-xs text-slate-400 mt-6">Admin access is restricted to the configured administrator email. Public users cannot register.</p>
     </main>
   );
 }
