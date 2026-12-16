@@ -5,12 +5,14 @@ import FileUploadPanel from './FileUploadPanel';
 import UtilityTools from './UtilityTools';
 import ImageEditTools from './ImageEditTools';
 import ExtraTools from './ExtraTools';
+import ImageResizer from './ImageResizer';
 const download=(blob:Blob,name:string)=>{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
 const fileImage=(f:File)=>new Promise<HTMLImageElement>((resolve,reject)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(new Error('Invalid image'))};im.src=u});
 const toBlob=(canvas:HTMLCanvasElement,type:string,quality?:number)=>new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Conversion failed')),type,quality));
 const titleCase=(s:string)=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 export default function ToolRunner({slug}:{slug:string}){
  const [text,setText]=useState(''),[output,setOutput]=useState(''),[files,setFiles]=useState<File[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[progress,setProgress]=useState(0),[status,setStatus]=useState(''),[quality,setQuality]=useState(75),[width,setWidth]=useState(800),[height,setHeight]=useState(600),[pages,setPages]=useState('1'),[mode,setMode]=useState('upper'),[title,setTitle]=useState(''),[desc,setDesc]=useState(''),[url,setUrl]=useState('https://example.com'),[path,setPath]=useState('/private/'),[agent,setAgent]=useState('*'),[allow,setAllow]=useState(false);
+ if(slug==='image-resizer') return <ImageResizer/>;
  const isImage=['image-compressor','image-resizer','jpg-to-png','png-to-webp'].includes(slug),isPdf=['merge-pdf','split-pdf','image-to-pdf','pdf-compressor'].includes(slug),isFile=isImage||isPdf;
  if(['image-cropper','image-rotator'].includes(slug)) return <ImageEditTools slug={slug}/>;
  const extraSlugs=['qr-code-generator','qr-code-scanner','currency-converter'];
