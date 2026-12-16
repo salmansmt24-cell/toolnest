@@ -6,6 +6,7 @@ import UtilityTools from './UtilityTools';
 const ImageEditTools = dynamic(() => import('./ImageEditTools'), { ssr: false });
 const ExtraTools = dynamic(() => import('./ExtraTools'), { ssr: false });
 const ImageResizer = dynamic(() => import('./ImageResizer'), { ssr: false });
+const WebsiteTechAnalyzer = dynamic(() => import('./WebsiteTechAnalyzer'), { ssr: false });
 const download=(blob:Blob,name:string)=>{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
 const fileImage=(f:File)=>new Promise<HTMLImageElement>((resolve,reject)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(new Error('Invalid image'))};im.src=u});
 const toBlob=(canvas:HTMLCanvasElement,type:string,quality?:number)=>new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Conversion failed')),type,quality));
@@ -15,6 +16,7 @@ export default function ToolRunner({slug}:{slug:string}){
  const [imageResult,setImageResult]=useState<{url:string;blob:Blob;name:string;width:number;height:number;originalSize:number}|null>(null);
  useEffect(()=>()=>{if(imageResult?.url)URL.revokeObjectURL(imageResult.url)},[imageResult]);
  if(slug==='image-resizer') return <ImageResizer/>;
+ if(slug==='website-tech-analyzer') return <WebsiteTechAnalyzer/>;
  const isImage=['image-compressor','image-resizer','jpg-to-png','png-to-webp','heic-to-jpg','image-metadata-remover'].includes(slug),isPdf=['merge-pdf','split-pdf','image-to-pdf','pdf-compressor','pdf-rotate','pdf-page-organizer','pdf-watermark'].includes(slug),isFile=isImage||isPdf;
  if(['image-cropper','image-rotator'].includes(slug)) return <ImageEditTools slug={slug}/>;
  const extraSlugs=['qr-code-generator','qr-code-scanner','currency-converter'];
