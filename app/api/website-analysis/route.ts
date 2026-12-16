@@ -48,7 +48,7 @@ async function validatePublicUrl(input: string): Promise<URL> {
   return url;
 }
 
-async function safeFetch(input: string, maxBytes = MAX_HTML): Promise<{ url: URL; response: Response; text: string }> {
+async function safeFetch(input: string, maxBytes = MAX_HTML, allowText = false): Promise<{ url: URL; response: Response; text: string }> {
   let current = await validatePublicUrl(input);
   for (let redirects = 0; redirects <= 3; redirects++) {
     const response = await fetch(current, {
@@ -233,8 +233,8 @@ export async function POST(request: NextRequest) {
     const page = await safeFetch(initial.toString());
     const origin = page.url.origin;
     const [robots,sitemap] = await Promise.all([
-      safeFetch(origin+"/robots.txt",40_000).then(r=>r.text).catch(()=> ""),
-      safeFetch(origin+"/sitemap.xml",80_000).then(r=>r.text).catch(()=> "")
+      safeFetch(origin+"/robots.txt",40_000,true).then(r=>r.text).catch(()=> ""),
+      safeFetch(origin+"/sitemap.xml",80_000,true).then(r=>r.text).catch(()=> "")
     ]);
     const report = analyze(page.text,page.url,page.response.headers,robots,sitemap);
     cache.set(initial.toString(),{at:Date.now(),data:report});
