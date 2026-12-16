@@ -1,1 +1,12 @@
-import type {MetadataRoute} from 'next';import {tools,categories} from '@/lib/tools';export default function sitemap():MetadataRoute.Sitemap{const base=process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:3000';return ['','/tools','/categories','/about','/contact','/privacy','/terms',...categories.map(c=>'/category/'+c.slug),...tools.map(t=>'/tools/'+t.slug)].map(path=>({url:base+path,changeFrequency:'monthly',priority:path===''?1:.7}))}
+import type { MetadataRoute } from "next";
+import { tools, categories } from "@/lib/tools";
+import { siteUrl } from "@/lib/site";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const paths = ["", "/tools", "/categories", "/about", "/contact", "/privacy", "/terms", ...categories.map((category) => `/category/${category.slug}`), ...tools.map((tool) => `/tools/${tool.slug}`)];
+  return paths.map((path) => ({
+    url: `${siteUrl}${path}`,
+    changeFrequency: path === "" ? "weekly" : "monthly",
+    priority: path === "" ? 1 : path.startsWith("/tools/") ? 0.8 : 0.7,
+  }));
+}
