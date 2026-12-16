@@ -12,9 +12,9 @@ const toBlob=(canvas:HTMLCanvasElement,type:string,quality?:number)=>new Promise
 const titleCase=(s:string)=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 export default function ToolRunner({slug}:{slug:string}){
  const [text,setText]=useState(''),[output,setOutput]=useState(''),[files,setFiles]=useState<File[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[progress,setProgress]=useState(0),[status,setStatus]=useState(''),[quality,setQuality]=useState(92),[width,setWidth]=useState(800),[height,setHeight]=useState(600),[pages,setPages]=useState('1'),[mode,setMode]=useState('upper'),[title,setTitle]=useState(''),[desc,setDesc]=useState(''),[url,setUrl]=useState('https://example.com'),[path,setPath]=useState('/private/'),[agent,setAgent]=useState('*'),[allow,setAllow]=useState(false);
- if(slug==='image-resizer') return <ImageResizer/>;
  const [imageResult,setImageResult]=useState<{url:string;blob:Blob;name:string;width:number;height:number;originalSize:number}|null>(null);
  useEffect(()=>()=>{if(imageResult?.url)URL.revokeObjectURL(imageResult.url)},[imageResult]);
+ if(slug==='image-resizer') return <ImageResizer/>;
  const isImage=['image-compressor','image-resizer','jpg-to-png','png-to-webp','heic-to-jpg','image-metadata-remover'].includes(slug),isPdf=['merge-pdf','split-pdf','image-to-pdf','pdf-compressor','pdf-rotate'].includes(slug),isFile=isImage||isPdf;
  if(['image-cropper','image-rotator'].includes(slug)) return <ImageEditTools slug={slug}/>;
  const extraSlugs=['qr-code-generator','qr-code-scanner','currency-converter'];
