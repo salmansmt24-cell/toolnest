@@ -1,39 +1,43 @@
 export type Category = 'image' | 'pdf' | 'text' | 'developer' | 'seo';
-export type Tool = { slug: string; name: string; category: Category; description: string; keywords: string[] };
-export const categories: {slug:Category;name:string;description:string}[] = [
- {slug:'image',name:'Image Tools',description:'Resize, compress and convert images in your browser.'},
- {slug:'pdf',name:'PDF Tools',description:'Merge, split and create PDF documents.'},
+export type Tool = {slug:string;name:string;category:Category;description:string;keywords:string[]};
+export const categories:{slug:Category;name:string;description:string}[]=[
+ {slug:'image',name:'Image & iPhone Photo Tools',description:'Compress, resize, convert iPhone photos and clean image metadata.'},
+ {slug:'pdf',name:'PDF Tools',description:'Merge, split, rotate and create PDF documents.'},
  {slug:'text',name:'Text Tools',description:'Clean, count and transform text.'},
  {slug:'developer',name:'Developer Tools',description:'Format and encode development data.'},
  {slug:'seo',name:'SEO Tools',description:'Prepare search previews and crawler directives.'}
 ];
-export const tools: Tool[] = [
- ['image-compressor','Image Compressor','image','Compress images into high-quality WebP while preserving transparency.'],
- ['image-cropper','Image Cropper','image','Crop an image to custom dimensions in your browser.'],
- ['image-rotator','Image Rotator','image','Rotate an image by 90, 180 or 270 degrees.'],
- ['image-resizer','Image Resizer','image','Reduce image file size while keeping original dimensions, or resize dimensions when needed.'],
- ['jpg-to-png','JPG to PNG','image','Convert JPG images to PNG.'],
- ['png-to-webp','PNG to WebP','image','Convert PNG images to WebP.'],
- ['merge-pdf','Merge PDF','pdf','Combine PDF files into one document.'],
- ['split-pdf','Split PDF','pdf','Extract a selection of pages into a PDF.'],
- ['image-to-pdf','Image to PDF','pdf','Create a PDF from JPG or PNG images.'],
- ['word-counter','Word Counter','text','Count words, characters and sentences.'],
- ['case-converter','Case Converter','text','Convert text between letter cases.'],
- ['remove-duplicate-lines','Remove Duplicate Lines','text','Remove repeated lines while preserving order.'],
- ['json-formatter','JSON Formatter','developer','Validate, format or minify JSON.'],
- ['base64-encoder-decoder','Base64 Encoder / Decoder','developer','Encode and decode Unicode text with Base64.'],
- ['css-minifier','CSS Minifier','developer','Remove safe whitespace and CSS comments.'],
- ['meta-tag-preview','Meta Tag Preview','seo','Preview a title and description for search.'],
- ['robots-txt-generator','Robots.txt Generator','seo','Generate basic crawler rules.'],
- ['unit-converter','Unit Converter','text','Convert common length, weight and temperature units.'],
- ['calculator','Calculator','text','Perform basic arithmetic calculations.'],
- ['password-generator','Password Generator','developer','Generate a strong random password in your browser.'],
- ['url-encoder-decoder','URL Encoder / Decoder','developer','Encode or decode URL components safely.'],
- ['color-picker','Color Picker','developer','Choose a color and copy its HEX, RGB and HSL values.'],
- ['html-formatter','HTML Formatter','developer','Format HTML markup with readable indentation.'],
- ['qr-code-generator','QR Code Generator','developer','Create downloadable QR codes from text or URLs.'],
- ['qr-code-scanner','QR Code Scanner','image','Read QR codes from uploaded images.'],
- ['currency-converter','Currency Converter','text','Convert currencies using current reference exchange rates.'],
- ['pdf-compressor','PDF Compressor','pdf','Optimize PDF structure and compare output file size.']
-].map(([slug,name,category,description])=>({slug,name,category:category as Category,description,keywords:[name.toLowerCase(),'free online tool']}));
-export const getTool = (slug:string) => tools.find(t=>t.slug===slug);
+const entries:[string,string,Category,string,string[]][]=[
+ ['image-compressor','Image Compressor','image','Compress images in your browser while controlling quality.',['compress photo','iphone photo size','image compression']],
+ ['image-cropper','Image Cropper','image','Crop an image to custom dimensions in your browser.',['crop photo']],
+ ['image-rotator','Image Rotator','image','Rotate an image by 90, 180 or 270 degrees.',['rotate photo']],
+ ['image-resizer','Image Resizer','image','Reduce image file size or resize to exact custom dimensions.',['iphone wallpaper size','custom image size']],
+ ['jpg-to-png','JPG to PNG','image','Convert JPG images to PNG.',['convert jpg']],
+ ['png-to-webp','PNG to WebP','image','Convert PNG images to WebP.',['convert png']],
+ ['heic-to-jpg','HEIC to JPG','image','Convert iPhone HEIC/HEIF photos to JPG when your browser supports decoding the source format.',['iphone heic converter','heif to jpg','apple photos']],
+ ['image-metadata-remover','Photo Metadata Remover','image','Create a clean image copy without embedded EXIF/GPS metadata.',['remove exif','remove gps from photo','iphone privacy']],
+ ['merge-pdf','Merge PDF','pdf','Combine PDF files into one document.',['combine pdf']],
+ ['split-pdf','Split PDF','pdf','Extract a selection of pages into a PDF.',['extract pdf pages']],
+ ['image-to-pdf','Image to PDF','pdf','Create a PDF from JPG or PNG images.',['photo to pdf']],
+ ['pdf-rotate','Rotate PDF Pages','pdf','Rotate every page in a PDF and download the corrected file.',['rotate pdf on iphone']],
+ ['word-counter','Word Counter','text','Count words, characters and sentences.',['count words']],
+ ['case-converter','Case Converter','text','Convert text between letter cases.',['uppercase lowercase']],
+ ['remove-duplicate-lines','Remove Duplicate Lines','text','Remove repeated lines while preserving order.',['clean text']],
+ ['json-formatter','JSON Formatter','developer','Validate, format or minify JSON.',['format json']],
+ ['base64-encoder-decoder','Base64 Encoder / Decoder','developer','Encode and decode Unicode text with Base64.',['base64']],
+ ['css-minifier','CSS Minifier','developer','Remove safe whitespace and CSS comments.',['minify css']],
+ ['meta-tag-preview','Meta Tag Preview','seo','Preview a title and description for search.',['seo preview']],
+ ['robots-txt-generator','Robots.txt Generator','seo','Generate basic crawler rules.',['robots txt']],
+ ['unit-converter','Unit Converter','text','Convert common length, weight and temperature units.',['unit conversion']],
+ ['calculator','Calculator','text','Perform basic arithmetic calculations.',['calculator']],
+ ['password-generator','Password Generator','developer','Generate a strong random password in your browser.',['secure password']],
+ ['url-encoder-decoder','URL Encoder / Decoder','developer','Encode or decode URL components safely.',['url encode']],
+ ['color-picker','Color Picker','developer','Choose a color and copy its HEX, RGB and HSL values.',['hex color']],
+ ['html-formatter','HTML Formatter','developer','Format HTML markup with readable indentation.',['beautify html']],
+ ['qr-code-generator','QR Code Generator','developer','Create downloadable QR codes from text or URLs.',['make qr']],
+ ['qr-code-scanner','QR Code Scanner','image','Read QR codes from uploaded images.',['scan qr from photo']],
+ ['currency-converter','Currency Converter','text','Convert currencies using current reference exchange rates.',['exchange rate']],
+ ['pdf-compressor','PDF Compressor','pdf','Optimize PDF structure and compare output file size.',['reduce pdf size']]
+];
+export const tools:Tool[]=entries.map(([slug,name,category,description,keywords])=>({slug,name,category,description,keywords:[...keywords,name.toLowerCase(),'free online tool']}));
+export const getTool=(slug:string)=>tools.find(t=>t.slug===slug);
