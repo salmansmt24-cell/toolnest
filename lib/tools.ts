@@ -31,6 +31,7 @@ const entries:[string,string,Category,string,string[]][]=[
  ['meta-tag-preview','Meta Tag Preview','seo','Preview a title and description for search.',['seo preview']],
  ['robots-txt-generator','Robots.txt Generator','seo','Generate basic crawler rules.',['robots txt']],
  ['schema-markup-generator','Schema Markup Generator','seo','Generate starter JSON-LD structured data for a website, organization or article.',['json ld generator','structured data schema']],
+ ['website-tech-analyzer','Website Technology Analyzer','seo','Inspect a public website to identify its CMS, frameworks, visible WordPress plugins, SEO setup, advertising and tracking signals, hosting, CDN and security headers.',['website checker','technology lookup','cms detector','wordpress plugin detector','seo audit','ads checker','website stack']],
  ['unit-converter','Unit Converter','text','Convert common length, weight and temperature units.',['unit conversion']],
  ['calculator','Calculator','text','Perform basic arithmetic calculations.',['calculator']],
  ['password-generator','Password Generator','developer','Generate a strong random password in your browser.',['secure password']],
