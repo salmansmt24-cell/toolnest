@@ -22,6 +22,12 @@ export const tools: Tool[] = [
  ['base64-encoder-decoder','Base64 Encoder / Decoder','developer','Encode and decode Unicode text with Base64.'],
  ['css-minifier','CSS Minifier','developer','Remove safe whitespace and CSS comments.'],
  ['meta-tag-preview','Meta Tag Preview','seo','Preview a title and description for search.'],
- ['robots-txt-generator','Robots.txt Generator','seo','Generate basic crawler rules.']
+ ['robots-txt-generator','Robots.txt Generator','seo','Generate basic crawler rules.'],
+ ['unit-converter','Unit Converter','text','Convert common length, weight and temperature units.'],
+ ['calculator','Calculator','text','Perform basic arithmetic calculations.'],
+ ['password-generator','Password Generator','developer','Generate a strong random password in your browser.'],
+ ['url-encoder-decoder','URL Encoder / Decoder','developer','Encode or decode URL components safely.'],
+ ['color-picker','Color Picker','developer','Choose a color and copy its HEX, RGB and HSL values.'],
+ ['html-formatter','HTML Formatter','developer','Format HTML markup with readable indentation.']
 ].map(([slug,name,category,description])=>({slug,name,category:category as Category,description,keywords:[name.toLowerCase(),'free online tool']}));
 export const getTool = (slug:string) => tools.find(t=>t.slug===slug);
