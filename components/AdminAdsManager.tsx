@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Plus, RefreshCw, Save } from "lucide-react";
 
 type Slot = { id: string; name: string; provider: string; placement: string; code: string; enabled: boolean };
@@ -25,7 +25,7 @@ export default function AdminAdsManager() {
     catch (cause) { setError(cause instanceof Error ? cause.message : "Save failed"); }
     finally { setSaving(""); }
   }
-  async function add(event: React.FormEvent) {
+  async function add(event: FormEvent) {
     event.preventDefault(); setError("");
     try { const response = await fetch("/api/admin/ads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Create failed"); setItems(current => [...current, data.slot]); setDraft({ id: "", name: "", provider: "custom", placement: "tools-top", code: "" }); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Create failed"); }
