@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Send, CheckCircle2 } from "lucide-react";
 
 export default function FeedbackForm() {
@@ -12,7 +12,7 @@ export default function FeedbackForm() {
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
     try {
       const response = await fetch("/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type, message, email, website, page_url: window.location.pathname }) });
