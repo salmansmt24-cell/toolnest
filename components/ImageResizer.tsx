@@ -34,11 +34,14 @@ export default function ImageResizer() {
     try {
       const source = URL.createObjectURL(file);
       const image = new Image(); image.src = source;
-      await new Promise<void>((resolve, reject) => {
-        image.onload = () => resolve();
-        image.onerror = () => reject(new Error("ছবিটি খোলা যায়নি। অন্য ছবি দিয়ে চেষ্টা করুন।"));
-      });
-      URL.revokeObjectURL(source);
+      try {
+        await new Promise<void>((resolve, reject) => {
+          image.onload = () => resolve();
+          image.onerror = () => reject(new Error("ছবিটি খোলা যায়নি। অন্য ছবি দিয়ে চেষ্টা করুন।"));
+        });
+      } finally {
+        URL.revokeObjectURL(source);
+      }
       const originalWidth = image.naturalWidth, originalHeight = image.naturalHeight;
       let outWidth = originalWidth, outHeight = originalHeight;
       if (mode === "resize") {
