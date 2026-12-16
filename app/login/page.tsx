@@ -1,20 +1,20 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const router = useRouter();
-  const params = useSearchParams();
+  const [callbackURL, setCallbackURL] = useState("/admin");
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("salman.smt24@gmail.com");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("ToolNest Admin");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const callbackURL = params.get("callbackURL") || "/admin";
+  useEffect(() => { const requested = new URLSearchParams(window.location.search).get("callbackURL"); if (requested?.startsWith("/") && !requested.startsWith("//")) setCallbackURL(requested); }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
