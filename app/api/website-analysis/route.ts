@@ -230,7 +230,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       parsed.hash = "";
       return [parsed.toString()];
     } catch { return []; }
-  })).slice(0,31);
+  })).slice(0,12);
   const pages = await Promise.all(discoveredUrls.map(async (pageUrl,index) => {
     const source = index===0?"Current page":sitemapPages.some(candidate=>{try{return new URL(candidate,url).toString()===pageUrl}catch{return false}})?"Sitemap":"Internal link";
     try {
@@ -254,11 +254,11 @@ export async function POST(request: NextRequest) {
     const initial = await validatePublicUrl(body.url.trim());
     const cached = cache.get(initial.toString());
     if (cached && Date.now()-cached.at < 5*60*1000) return NextResponse.json(cached.data,{headers:{"Cache-Control":"no-store","X-ToolNest-Cache":"HIT"}});
-    const page = await safeFetch(initial.toString());
+    const page = await safeFetch(initial.toString(),MAX_HTML,false,5000);
     const origin = page.url.origin;
     const [robots,sitemap] = await Promise.all([
-      safeFetch(origin+"/robots.txt",40_000,true).then(r=>r.text).catch(()=> ""),
-      safeFetch(origin+"/sitemap.xml",80_000,true).then(r=>r.text).catch(()=> "")
+      safeFetch(origin+"/robots.txt",40_000,true,4000).then(r=>r.text).catch(()=> ""),
+      safeFetch(origin+"/sitemap.xml",80_000,true,4000).then(r=>r.text).catch(()=> "")
     ]);
     const report = await analyze(page.text,page.url,page.response.headers,robots,sitemap);
     cache.set(initial.toString(),{at:Date.now(),data:report});
