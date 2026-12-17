@@ -9,7 +9,7 @@ type Report = {
   url: string; checkedAt: string; httpStatus: number; title: string; seoScore: number;
   summary: { cms: string[]; frameworks: string[]; plugins: string[]; theme: string; ads: string[]; tracking: string[]; hosting: string[] };
   sections: Section[];
-  pages: {url:string;source:string}[];
+  pages: {url:string;source:string;status:number;title:string;description:string;h1:string[];headings:number;images:number;links:number;error?:string}[];
   robots: { available: boolean; preview: string };
   sitemap: { available: boolean; preview: string };
   disclaimer: string;
@@ -90,7 +90,7 @@ export default function WebsiteTechAnalyzer() {
 
       <section className="panel space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-bold">Discovered website pages</h2><p className="mt-1 text-xs text-slate-500">Same-domain URLs found in the page links and sitemap.xml. This is a URL inventory, not a full crawl of every page.</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold dark:bg-slate-800">{report.pages?.length || 0} URLs</span></div>
-        <div className="max-h-80 divide-y divide-slate-200 overflow-auto dark:divide-slate-700">{(report.pages || []).map(page=><div key={page.url} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><a href={page.url} target="_blank" rel="noopener noreferrer" className="min-w-0 break-all text-emerald-700 underline dark:text-emerald-300">{page.url}</a><span className="shrink-0 text-xs text-slate-500">{page.source}</span></div>)}</div>
+        <div className="max-h-[34rem] divide-y divide-slate-200 overflow-auto dark:divide-slate-700">{(report.pages || []).map(page=><details key={page.url} className="py-3"><summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-sm"><span className="min-w-0 flex-1"><span className="block font-semibold">{page.title || page.url}</span><span className="mt-1 block break-all text-xs text-emerald-700 dark:text-emerald-300">{page.url}</span></span><span className="shrink-0 text-xs text-slate-500">{page.source} · {page.status ? "HTTP "+page.status : "Unavailable"}</span></summary><div className="mt-3 grid gap-2 text-xs sm:grid-cols-2"><p><b>Meta description:</b> {page.description || "Not found"}</p><p><b>Headings:</b> {page.headings} · <b>Images:</b> {page.images} · <b>Links:</b> {page.links}</p><p className="sm:col-span-2"><b>H1:</b> {page.h1.join(" | ") || "Not found"}</p>{page.error&&<p className="text-amber-700 sm:col-span-2">{page.error}</p>}</div></details>)}</div>
       </section>
 
       <section className="panel space-y-3">
