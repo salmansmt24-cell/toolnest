@@ -236,10 +236,10 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
     try {
       const result = index===0 ? {url,response:{status:200},text:html} : await safeFetch(pageUrl,350_000,false,4500);
       const pageHtml = result.text;
-      const pageTitle = cleanText((pageHtml.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i)||[])[1]||"");
-      const pageDescription = attr([...pageHtml.matchAll(/<meta\\b[^>]*>/gi)].map(m=>m[0]).find(tag=>attr(tag,"name").toLowerCase()==="description")||"","content");
-      const pageH1 = [...pageHtml.matchAll(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/gi)].map(m=>cleanText(m[1])).slice(0,3);
-      return {url:result.url.toString(),source,status:result.response.status,title:pageTitle,description:pageDescription,h1:pageH1,headings:(pageHtml.match(/<h[1-6]\\b/gi)||[]).length,images:(pageHtml.match(/<img\\b/gi)||[]).length,links:(pageHtml.match(/<a\\b/gi)||[]).length};
+      const pageTitle = cleanText((pageHtml.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"");
+      const pageDescription = attr([...pageHtml.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0]).find(tag=>attr(tag,"name").toLowerCase()==="description")||"","content");
+      const pageH1 = [...pageHtml.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(m=>cleanText(m[1])).slice(0,3);
+      return {url:result.url.toString(),source,status:result.response.status,title:pageTitle,description:pageDescription,h1:pageH1,headings:(pageHtml.match(/<h[1-6]\b/gi)||[]).length,images:(pageHtml.match(/<img\b/gi)||[]).length,links:(pageHtml.match(/<a\b/gi)||[]).length};
     } catch (error) {
       return {url:pageUrl,source,status:0,title:"Could not inspect this page",description:"",h1:[],headings:0,images:0,links:0,error:error instanceof Error?error.message:"Fetch failed"};
     }
