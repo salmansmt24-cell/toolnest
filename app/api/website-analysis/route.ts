@@ -48,12 +48,12 @@ async function validatePublicUrl(input: string): Promise<URL> {
   return url;
 }
 
-async function safeFetch(input: string, maxBytes = MAX_HTML, allowText = false): Promise<{ url: URL; response: Response; text: string }> {
+async function safeFetch(input: string, maxBytes = MAX_HTML, allowText = false, timeoutMs = TIMEOUT_MS): Promise<{ url: URL; response: Response; text: string }> {
   let current = await validatePublicUrl(input);
   for (let redirects = 0; redirects <= 3; redirects++) {
     const response = await fetch(current, {
       redirect: "manual",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       headers: { "user-agent": "ToolNestWebsiteAnalyzer/1.0 (+https://toolnest-black.vercel.app; public technology and SEO inspection)", accept: "text/html,application/xhtml+xml,text/plain,application/xml;q=0.9,*/*;q=0.5" },
     });
     if ([301, 302, 303, 307, 308].includes(response.status)) {
@@ -223,15 +223,28 @@ function analyze(html: string, url: URL, headers: Headers, robotsText: string, s
   ];
   const sitemapPages = [...sitemapText.matchAll(/<loc[^>]*>([\s\S]*?)<\/loc>/gi)].map(match=>decodeEntities(match[1]));
   const linkedPages = links.map(tag=>attr(tag,"href")).filter(Boolean);
-  const discoveredPages = unique([url.toString(),...sitemapPages,...linkedPages].flatMap(candidate=>{
+  const discoveredUrls = unique([url.toString(),...sitemapPages,...linkedPages].flatMap(candidate=>{
     try {
       const parsed = new URL(candidate,url);
       if (!["http:","https:"].includes(parsed.protocol) || parsed.origin !== url.origin) return [];
       parsed.hash = "";
       return [parsed.toString()];
     } catch { return []; }
-  })).slice(0,100).map(pageUrl=>({url:pageUrl,source:pageUrl===url.toString()?"Current page":sitemapPages.some(candidate=>{try{return new URL(candidate,url).toString()===pageUrl}catch{return false}})?"Sitemap":"Internal link"}));
-  return {pages:discoveredPages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This is a passive inspection of publicly returned HTML and HTTP headers. It does not crawl the full website, run JavaScript like a browser, test private endpoints, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
+  })).slice(0,31);
+  const pages = await Promise.all(discoveredUrls.map(async (pageUrl,index) => {
+    const source = index===0?"Current page":sitemapPages.some(candidate=>{try{return new URL(candidate,url).toString()===pageUrl}catch{return false}})?"Sitemap":"Internal link";
+    try {
+      const result = index===0 ? {url,response:{status:200},text:html} : await safeFetch(pageUrl,350_000,false,4500);
+      const pageHtml = result.text;
+      const pageTitle = cleanText((pageHtml.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i)||[])[1]||"");
+      const pageDescription = attr([...pageHtml.matchAll(/<meta\\b[^>]*>/gi)].map(m=>m[0]).find(tag=>attr(tag,"name").toLowerCase()==="description")||"","content");
+      const pageH1 = [...pageHtml.matchAll(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/gi)].map(m=>cleanText(m[1])).slice(0,3);
+      return {url:result.url.toString(),source,status:result.response.status,title:pageTitle,description:pageDescription,h1:pageH1,headings:(pageHtml.match(/<h[1-6]\\b/gi)||[]).length,images:(pageHtml.match(/<img\\b/gi)||[]).length,links:(pageHtml.match(/<a\\b/gi)||[]).length};
+    } catch (error) {
+      return {url:pageUrl,source,status:0,title:"Could not inspect this page",description:"",h1:[],headings:0,images:0,links:0,error:error instanceof Error?error.message:"Fetch failed"};
+    }
+  }));
+  return {pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
 }
 
 export async function POST(request: NextRequest) {
