@@ -19,6 +19,7 @@ const entries:[string,string,Category,string,string[]][]=[
  ['merge-pdf','Merge PDF','pdf','Combine PDF files into one document.',['combine pdf']],
  ['split-pdf','Split PDF','pdf','Extract a selection of pages into a PDF.',['extract pdf pages']],
  ['image-to-pdf','Image to PDF','pdf','Create a PDF from JPG or PNG images.',['photo to pdf']],
+ ['file-to-pdf','File to PDF Converter','pdf','Convert supported image, PDF, text and code files into one downloadable PDF.',['convert any file to pdf','word to pdf','csv to pdf','html to pdf','image to pdf','file converter']],
  ['pdf-rotate','Rotate PDF Pages','pdf','Rotate every page in a PDF and download the corrected file.',['rotate pdf on iphone']],
  ['pdf-page-organizer','Reorder / Delete PDF Pages','pdf','Reorder PDF pages or remove unwanted pages by choosing the page sequence to keep.',['rearrange pdf pages','delete pdf pages']],
  ['pdf-watermark','PDF Watermark','pdf','Add a text watermark to every page of a PDF.',['stamp pdf','pdf text watermark']],
