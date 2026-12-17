@@ -13,10 +13,6 @@ const ACCEPT = ".pdf,.docx,.xlsx,.pptx,image/*,.txt,.md,.csv,.json,.html,.htm,.x
 
 function extension(name: string) { return name.split(".").pop()?.toLowerCase() || ""; }
 function safeText(value: string) { return value.replace(/[^\x09\x0A\x0D\x20-\xFF]/g, "?"); }
-function xmlText(xml: string, tag: string, ns: string) {
-  const doc = new DOMParser().parseFromString(xml,"application/xml");
-  return Array.from(doc.getElementsByTagNameNS(ns,tag)).map(node=>node.textContent||"").join("");
-}
 async function officeText(file: File, ext: string): Promise<string> {
   const zip = await JSZip.loadAsync(await file.arrayBuffer());
   if (ext === "docx") {
@@ -49,7 +45,7 @@ function wrapText(value: string, max = 88) {
   }
   return output;
 }
-function addTextPages(pdf: PDFDocument, title: string, content: string, font: typeof StandardFonts.Helvetica extends never ? never : any, bold: any) {
+function addTextPages(pdf: PDFDocument, title: string, content: string, font: any, bold: any) {
   const lines = wrapText(content);
   let page = pdf.addPage([PAGE.width,PAGE.height]);
   let y = PAGE.height-46;
