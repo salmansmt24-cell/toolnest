@@ -101,7 +101,7 @@ function cleanText(html: string): string {
 }
 function unique(items: string[]): string[] { return [...new Set(items.filter(Boolean))]; }
 
-function analyze(html: string, url: URL, headers: Headers, robotsText: string, sitemapText: string) {
+async function analyze(html: string, url: URL, headers: Headers, robotsText: string, sitemapText: string) {
   const lower = html.toLowerCase();
   const allSources = lower + "\n" + [...headers.entries()].map(([k,v])=>k+":"+v).join("\n");
   const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map(m=>m[0]);
@@ -260,7 +260,7 @@ export async function POST(request: NextRequest) {
       safeFetch(origin+"/robots.txt",40_000,true).then(r=>r.text).catch(()=> ""),
       safeFetch(origin+"/sitemap.xml",80_000,true).then(r=>r.text).catch(()=> "")
     ]);
-    const report = analyze(page.text,page.url,page.response.headers,robots,sitemap);
+    const report = await analyze(page.text,page.url,page.response.headers,robots,sitemap);
     cache.set(initial.toString(),{at:Date.now(),data:report});
     if(cache.size>100) cache.delete(cache.keys().next().value as string);
     return NextResponse.json(report,{headers:{"Cache-Control":"no-store","X-ToolNest-Cache":"MISS"}});
