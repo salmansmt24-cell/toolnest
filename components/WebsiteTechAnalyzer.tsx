@@ -9,6 +9,7 @@ type Report = {
   url: string; checkedAt: string; httpStatus: number; title: string; seoScore: number;
   summary: { cms: string[]; frameworks: string[]; plugins: string[]; theme: string; ads: string[]; tracking: string[]; hosting: string[] };
   sections: Section[];
+  pages: {url:string;source:string}[];
   robots: { available: boolean; preview: string };
   sitemap: { available: boolean; preview: string };
   disclaimer: string;
@@ -85,6 +86,11 @@ export default function WebsiteTechAnalyzer() {
       <section className="space-y-3">
         <div><h2 className="text-xl font-black">Detailed analysis</h2><p className="mt-1 text-sm text-slate-500">Open a section to see the detection results and evidence.</p></div>
         {report.sections.map((section,index)=>{const Icon=icons[index]||CircleHelp;return <details key={section.title} open={index===0||index===2} className="panel group"><summary className="flex cursor-pointer list-none items-center justify-between gap-3"><span className="flex min-w-0 items-center gap-3"><span className="rounded-xl bg-emerald-50 p-2 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"><Icon size={19}/></span><span className="font-bold">{section.title}</span></span><ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180"/></summary><div className="mt-4 divide-y divide-slate-200 dark:divide-slate-700">{section.items.map(item=><div key={item.name} className="py-3 first:pt-0 last:pb-0"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{item.name}</p>{badge(item.status)}</div><p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">{item.detail}</p>{item.evidence&&<p className="mt-2 break-all rounded-lg bg-slate-50 p-2 font-mono text-xs text-slate-500 dark:bg-slate-900">{item.evidence}</p>}</div>)}</div></details>})}
+      </section>
+
+      <section className="panel space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-bold">Discovered website pages</h2><p className="mt-1 text-xs text-slate-500">Same-domain URLs found in the page links and sitemap.xml. This is a URL inventory, not a full crawl of every page.</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold dark:bg-slate-800">{report.pages?.length || 0} URLs</span></div>
+        <div className="max-h-80 divide-y divide-slate-200 overflow-auto dark:divide-slate-700">{(report.pages || []).map(page=><div key={page.url} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><a href={page.url} target="_blank" rel="noopener noreferrer" className="min-w-0 break-all text-emerald-700 underline dark:text-emerald-300">{page.url}</a><span className="shrink-0 text-xs text-slate-500">{page.source}</span></div>)}</div>
       </section>
 
       <section className="panel space-y-3">
