@@ -221,7 +221,17 @@ function analyze(html: string, url: URL, headers: Headers, robotsText: string, s
     {title:"Security Headers",items:securityHeaders.map(([key,label])=>({name:label,status:headers.has(key.toLowerCase())?"good":"warning",detail:headers.has(key.toLowerCase())?"Header is present.":"Header not observed on this response.",evidence:headers.get(key.toLowerCase())||undefined}))},
     {title:"Page & Content Overview",items:[{name:"Page title",status:title?"detected":"not-detected",detail:title||"No title."},{name:"Headings",status:"good",detail:"H1: "+h1.length+" · Images: "+images.length+" · Links: "+links.length},{name:"HTML language",status:lang?"detected":"not-detected",detail:lang||"Not specified."},{name:"Fetched page size",status:"good",detail:Math.round(new TextEncoder().encode(html).length/1024)+" KB of HTML inspected."}]}
   ];
-  return {url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This is a passive inspection of publicly returned HTML and HTTP headers. It does not crawl the full website, run JavaScript like a browser, test private endpoints, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
+  const sitemapPages = [...sitemapText.matchAll(/<loc[^>]*>([\\s\\S]*?)<\\/loc>/gi)].map(match=>decodeEntities(match[1]));
+  const linkedPages = links.map(tag=>attr(tag,"href")).filter(Boolean);
+  const discoveredPages = unique([url.toString(),...sitemapPages,...linkedPages].flatMap(candidate=>{
+    try {
+      const parsed = new URL(candidate,url);
+      if (!["http:","https:"].includes(parsed.protocol) || parsed.origin !== url.origin) return [];
+      parsed.hash = "";
+      return [parsed.toString()];
+    } catch { return []; }
+  })).slice(0,100).map(pageUrl=>({url:pageUrl,source:pageUrl===url.toString()?"Current page":sitemapPages.some(candidate=>{try{return new URL(candidate,url).toString()===pageUrl}catch{return false}})?"Sitemap":"Internal link"}));
+  return {pages:discoveredPages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This is a passive inspection of publicly returned HTML and HTTP headers. It does not crawl the full website, run JavaScript like a browser, test private endpoints, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
 }
 
 export async function POST(request: NextRequest) {
