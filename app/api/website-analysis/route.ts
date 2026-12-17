@@ -221,7 +221,7 @@ function analyze(html: string, url: URL, headers: Headers, robotsText: string, s
     {title:"Security Headers",items:securityHeaders.map(([key,label])=>({name:label,status:headers.has(key.toLowerCase())?"good":"warning",detail:headers.has(key.toLowerCase())?"Header is present.":"Header not observed on this response.",evidence:headers.get(key.toLowerCase())||undefined}))},
     {title:"Page & Content Overview",items:[{name:"Page title",status:title?"detected":"not-detected",detail:title||"No title."},{name:"Headings",status:"good",detail:"H1: "+h1.length+" · Images: "+images.length+" · Links: "+links.length},{name:"HTML language",status:lang?"detected":"not-detected",detail:lang||"Not specified."},{name:"Fetched page size",status:"good",detail:Math.round(new TextEncoder().encode(html).length/1024)+" KB of HTML inspected."}]}
   ];
-  const sitemapPages = [...sitemapText.matchAll(/<loc[^>]*>([\\s\\S]*?)<\\/loc>/gi)].map(match=>decodeEntities(match[1]));
+  const sitemapPages = [...sitemapText.matchAll(/<loc[^>]*>([\s\S]*?)<\/loc>/gi)].map(match=>decodeEntities(match[1]));
   const linkedPages = links.map(tag=>attr(tag,"href")).filter(Boolean);
   const discoveredPages = unique([url.toString(),...sitemapPages,...linkedPages].flatMap(candidate=>{
     try {
