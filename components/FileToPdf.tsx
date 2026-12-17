@@ -44,7 +44,7 @@ export default function FileToPdf() {
           ctx.drawImage(bitmap,0,0); bitmap.close();
           const jpg = await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("ছবি রূপান্তর করা যায়নি।")),"image/jpeg",0.92));
           const embedded = await pdf.embedJpg(await jpg.arrayBuffer());
-          const page = pdf.addPage(PAGE);
+          const page = pdf.addPage([PAGE.width,PAGE.height]);
           const margin = 28;
           const scale = Math.min((PAGE.width-margin*2)/embedded.width,(PAGE.height-margin*2)/embedded.height);
           const w=embedded.width*scale,h=embedded.height*scale;
@@ -60,12 +60,12 @@ export default function FileToPdf() {
             while (line.length > 92) { lines.push(line.slice(0,92)); line=line.slice(92); }
             lines.push(line);
           }
-          let page = pdf.addPage(PAGE);
+          let page = pdf.addPage([PAGE.width,PAGE.height]);
           let y = PAGE.height-46;
           page.drawText(safeText(file.name).slice(0,90),{x:40,y,size:13,font:bold,color:rgb(0.08,0.22,0.18)});
           y-=28;
           for (const line of lines) {
-            if (y < 42) { page=pdf.addPage(PAGE); y=PAGE.height-42; }
+            if (y < 42) { page=pdf.addPage([PAGE.width,PAGE.height]); y=PAGE.height-42; }
             page.drawText(line.slice(0,110),{x:40,y,size:9,font,color:rgb(0.12,0.15,0.18),maxWidth:PAGE.width-80});
             y-=13;
           }
