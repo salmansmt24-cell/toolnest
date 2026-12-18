@@ -15,5 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body><ServiceWorkerRegister /><Header />{children}<Footer /></body></html>;
+  return <html lang="en"><head>
+    <meta name="google-adsense-account" content="ca-pub-6873699584541281" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6873699584541281" crossOrigin="anonymous"></script>
+  </head><body><ServiceWorkerRegister /><Header />{children}<Footer /></body></html>;
 }
