@@ -417,9 +417,9 @@ async function buildLimitedReport(url: URL, status: number, reason: string) {
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body.url !== "string" || body.url.length > 2048) return NextResponse.json({error:"Enter a website URL."},{status:400});
+  const rawInput = body.url.trim();
+  const normalizedInput = /^[a-z][a-z0-9+.-]*:/i.test(rawInput) ? rawInput : "https://" + rawInput;
   try {
-    const rawInput = body.url.trim();
-    const normalizedInput = /^[a-z][a-z0-9+.-]*:/i.test(rawInput) ? rawInput : "https://" + rawInput;
     const initial = await validatePublicUrl(normalizedInput);
     const cached = cache.get(initial.toString());
     if (cached && Date.now()-cached.at < 5*60*1000) return NextResponse.json(cached.data,{headers:{"Cache-Control":"no-store","X-ToolNest-Cache":"HIT"}});
