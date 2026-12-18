@@ -194,6 +194,39 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   if (/fastly/i.test(allSources)) hosting.push("Fastly");
   if (/amazonaws|cloudfront/i.test(allSources)) hosting.push("AWS / CloudFront");
   if (/azurewebsites|azureedge/i.test(allSources)) hosting.push("Microsoft Azure");
+
+  const ecommerce: string[] = [];
+  if (/woocommerce|wc-ajax|woocommerce\.js/i.test(allSources)) ecommerce.push("WooCommerce");
+  if (/cdn\.shopify\.com|shopify\.theme|shopify-section/i.test(allSources)) ecommerce.push("Shopify");
+  if (/mage\/cookies|static\.magento|mage\/requirejs/i.test(allSources)) ecommerce.push("Adobe Commerce / Magento");
+  if (/bigcommerce/i.test(allSources)) ecommerce.push("BigCommerce");
+  if (/prestashop/i.test(allSources)) ecommerce.push("PrestaShop");
+  if (/opencart|catalog\/view\/theme/i.test(allSources)) ecommerce.push("OpenCart");
+  const backend: string[] = [];
+  if (/x-powered-by:\s*php|php\/[0-9.]+/i.test(allSources)) backend.push("PHP");
+  if (/x-powered-by:\s*express|express\.js/i.test(allSources)) backend.push("Express");
+  if (/asp\.net|x-aspnet-version/i.test(allSources)) backend.push("ASP.NET");
+  if (/laravel_session|csrf-token.*laravel/i.test(allSources)) backend.push("Laravel");
+  if (/django|csrftoken/i.test(allSources)) backend.push("Django (possible)");
+  if (/__rails|csrf-param.*authenticity_token/i.test(allSources)) backend.push("Ruby on Rails (possible)");
+  const marketing: string[] = [];
+  if (/js\.hs-scripts\.com|hubspot\.com/i.test(allSources)) marketing.push("HubSpot");
+  if (/chimpstatic\.com|mailchimp\.com/i.test(allSources)) marketing.push("Mailchimp");
+  if (/klaviyo\.com/i.test(allSources)) marketing.push("Klaviyo");
+  if (/intercom\.io|widget\.intercom/i.test(allSources)) marketing.push("Intercom");
+  if (/crisp\.chat|client\.crisp/i.test(allSources)) marketing.push("Crisp");
+  if (/tawk\.to|embed\.tawk/i.test(allSources)) marketing.push("Tawk.to");
+  const payments: string[] = [];
+  if (/js\.stripe\.com|stripe\.com\/v3/i.test(allSources)) payments.push("Stripe");
+  if (/paypal\.com\/sdk|paypalobjects\.com/i.test(allSources)) payments.push("PayPal");
+  if (/checkout\.razorpay\.com|razorpay\.com/i.test(allSources)) payments.push("Razorpay");
+  if (/braintreegateway\.com/i.test(allSources)) payments.push("Braintree");
+  const versionSignals: string[] = [];
+  const wpVersion = html.match(/<meta[^>]+name=["']generator["'][^>]+content=["'][^"']*WordPress\s+([0-9.]+)/i)?.[1];
+  if (wpVersion) versionSignals.push("WordPress " + wpVersion);
+  const jqueryVersion = html.match(/jquery-([0-9.]+)(?:\.min)?\.js/i)?.[1];
+  if (jqueryVersion) versionSignals.push("jQuery " + jqueryVersion);
+
   const securityHeaders = [
     ["Strict-Transport-Security","HSTS"],["Content-Security-Policy","Content Security Policy"],["X-Content-Type-Options","MIME sniffing protection"],["X-Frame-Options","Clickjacking protection"],["Referrer-Policy","Referrer policy"],["Permissions-Policy","Permissions policy"]
   ] as const;
@@ -215,6 +248,9 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   const sections: Section[] = [
     {title:"CMS & Website Platform",items:[{name:"Content management system",status:cms.length?"detected":"possible",detail:cms.length?unique(cms).join(", "):"No common CMS fingerprint detected. Could be custom-built or the CMS may hide its fingerprints."},{name:"Page builder",status:builders.length?"detected":"not-detected",detail:builders.length?unique(builders).join(", "):"No known page builder fingerprint detected."},{name:"WordPress theme",status:theme?"detected":cms.includes("WordPress")?"possible":"not-detected",detail:theme||"Theme could not be identified from public asset URLs."},{name:"WordPress plugins",status:plugins.length?"detected":cms.includes("WordPress")?"possible":"not-detected",detail:plugins.length?plugins.length+" plugin path(s) exposed in public HTML/assets.": "No plugin paths exposed. Private or inactive plugins cannot be seen.",evidence:plugins.join(", ")}]},
     {title:"Frameworks & Frontend Libraries",items:[{name:"Detected technologies",status:framework.length?"detected":"possible",detail:unique(framework).join(", ")||"No common framework/library fingerprint detected."},{name:"Scripts",status:"good",detail:scripts.length+" script tag(s) found."},{name:"Stylesheets",status:"good",detail:styles.length+" stylesheet link(s) found."}]},
+    {title:"Ecommerce & Payments",items:[{name:"Ecommerce platforms",status:ecommerce.length?"detected":"not-detected",detail:unique(ecommerce).join(", ")||"No public ecommerce fingerprints detected.",evidence:unique(ecommerce).join(", ")},{name:"Payment providers",status:payments.length?"detected":"not-detected",detail:unique(payments).join(", ")||"No public payment provider fingerprints detected.",evidence:unique(payments).join(", ")}]},
+    {title:"Backend & Server Technologies",items:[{name:"Backend fingerprints",status:backend.length?"detected":"possible",detail:unique(backend).join(", ")||"Backend technology is not exposed in public responses."},{name:"Version signals",status:versionSignals.length?"detected":"possible",detail:unique(versionSignals).join(", ")||"No reliable public version string found."}]},
+    {title:"Marketing & Customer Support",items:[{name:"Marketing / CRM / chat",status:marketing.length?"detected":"not-detected",detail:unique(marketing).join(", ")||"No common marketing or support fingerprint detected."}]},
     {title:"SEO & Search Readiness",items:seoChecks},
     {title:"Advertising & Monetization Signals",items:[{name:"Ad networks",status:ads.length?"detected":"not-detected",detail:ads.length?unique(ads).join(", "):"No known advertising network script or domain was detected in the fetched HTML."},{name:"Ad / tracking tags",status:tracking.length?"detected":"not-detected",detail:tracking.length?unique(tracking).join(", "):"No common analytics or marketing pixel was detected."},{name:"Important note",status:"possible",detail:"A script fingerprint does not prove ads are approved, active, visible, earning revenue or receiving impressions. Ads may load after JavaScript, consent or user interaction."}]},
     {title:"Hosting, CDN & Server",items:[{name:"Hosting / CDN signals",status:hosting.length?"detected":"possible",detail:unique(hosting).join(", ")||"No common hosting/CDN fingerprint detected."},{name:"Server header",status:server?"detected":"not-detected",detail:server||"Server header hidden."},{name:"X-Powered-By",status:powered?"detected":"not-detected",detail:powered||"Technology header hidden."},{name:"HTTP protocol",status:url.protocol==="https:"?"good":"warning",detail:url.protocol==="https:"?"HTTPS connection used.":"Page was loaded over HTTP, not HTTPS."}]},
@@ -244,7 +280,33 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       return {url:pageUrl,source,status:0,title:"Could not inspect this page",description:"",h1:[],headings:0,images:0,links:0,error:error instanceof Error?error.message:"Fetch failed"};
     }
   }));
-  return {pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
+  return {scanMode:"full",pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
+}
+
+
+async function buildLimitedReport(url: URL, status: number, reason: string) {
+  const host = url.hostname;
+  const [addresses, nameservers, mail] = await Promise.all([
+    lookup(host,{all:true,verbatim:true}).then(rows=>rows.map(row=>row.address)).catch(()=>[] as string[]),
+    import("node:dns/promises").then(d=>d.resolveNs(host)).catch(()=>[] as string[]),
+    import("node:dns/promises").then(d=>d.resolveMx(host)).then(rows=>rows.map(row=>row.exchange)).catch(()=>[] as string[])
+  ]);
+  return {
+    scanMode:"limited",url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:status,
+    title:"Limited scan — website blocked automated access",seoScore:0,
+    summary:{cms:[],frameworks:[],plugins:[],theme:"",ads:[],tracking:[],hosting:[]},
+    sections:[
+      {title:"HTTP Access",items:[{name:"Website response",status:"warning",detail:"The target returned HTTP "+status+"."},{name:"Access limitation",status:"possible",detail:reason}]},
+      {title:"DNS & Domain Infrastructure",items:[
+        {name:"IP addresses",status:addresses.length?"detected":"possible",detail:addresses.join(", ")||"No address records returned."},
+        {name:"Nameservers",status:nameservers.length?"detected":"possible",detail:nameservers.join(", ")||"No nameserver records returned."},
+        {name:"Mail exchangers",status:mail.length?"detected":"possible",detail:mail.join(", ")||"No MX records returned."}
+      ]},
+      {title:"Technology Detection",items:[{name:"CMS, frameworks, plugins and scripts",status:"possible",detail:"Not inspected because readable public HTML was unavailable. No technology detections are fabricated."}]}
+    ],
+    pages:[],robots:{available:false,preview:""},sitemap:{available:false,preview:""},
+    disclaimer:"Limited mode: the website blocked the analyzer's HTTP request. This report contains DNS data only and does not claim to identify its CMS, framework, plugins, advertising or analytics. The analyzer does not bypass CAPTCHA, authentication, bot protection or access restrictions."
+  };
 }
 
 export async function POST(request: NextRequest) {
@@ -267,6 +329,10 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to inspect this website.";
     const status = /valid full URL|Only HTTP|Private|local network|standard HTTP|public IP|username|password/i.test(message)?400:/too large/i.test(message)?413:/HTTP \d+|did not return an HTML/i.test(message)?422:504;
+    if (/HTTP (401|403|429)/i.test(message)) {
+      const limited = await buildLimitedReport(new URL(body.url.trim()), Number(message.match(/HTTP (\d+)/i)?.[1] || 403), message);
+      return NextResponse.json(limited,{headers:{"Cache-Control":"no-store","X-ToolNest-Scan-Mode":"limited"}});
+    }
     return NextResponse.json({error:message},{status});
   }
 }
