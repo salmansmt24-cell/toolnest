@@ -138,6 +138,8 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   if (/bigcommerce\.com|cdn\d+\.bigcommerce/i.test(allSources)) cms.push("BigCommerce");
   if (/prestashop/i.test(allSources)) cms.push("PrestaShop");
   if (/blogger\.com|blogspot\.com/i.test(allSources)) cms.push("Blogger");
+  if (/framerusercontent\.com|framer\.com\/motion|data-framer/i.test(allSources)) cms.push("Framer");
+  if (/duda\.co|dudaone\.com|dmxapp/i.test(allSources)) cms.push("Duda");
   const framework: string[] = [];
   if (/__next_data__|_next\/static|next-router/i.test(allSources)) framework.push("Next.js");
   if (/__nuxt__|_nuxt\//i.test(allSources)) framework.push("Nuxt");
@@ -146,6 +148,11 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   if (/ng-version|angular\.js|ng-app/i.test(allSources)) framework.push("Angular");
   if (/_astro\/|astro-island/i.test(allSources)) framework.push("Astro");
   if (/svelte-kit|__svelte/i.test(allSources)) framework.push("SvelteKit / Svelte");
+  if (/remix-run|__remixContext|data-remix/i.test(allSources)) framework.push("Remix");
+  if (/gatsby-|___gatsby|gatsby-chunk/i.test(allSources)) framework.push("Gatsby");
+  if (/preact|__PREACT_DEVTOOLS__/i.test(allSources)) framework.push("Preact");
+  if (/solid-js|solid\.js/i.test(allSources)) framework.push("SolidJS");
+  if (/qwik|qwikloader/i.test(allSources)) framework.push("Qwik");
   if (/jquery(?:\.min)?\.js|code\.jquery\.com/i.test(allSources)) framework.push("jQuery");
   if (/bootstrap(?:\.min)?\.(?:css|js)|bootstrapcdn/i.test(allSources)) framework.push("Bootstrap");
   if (/tailwindcss|tailwind\.css/i.test(allSources)) framework.push("Tailwind CSS");
@@ -172,6 +179,10 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   addIf(/openx\.net/i,"OpenX",ads);
   addIf(/raptive\.com|adthrive\.com/i,"Raptive / AdThrive",ads);
   addIf(/mediavine\.com/i,"Mediavine",ads);
+  addIf(/monetag\.com|propellerads\.com/i,"Monetag / PropellerAds",ads);
+  addIf(/adnxs\.com|appnexus\.com/i,"Xandr / AppNexus",ads);
+  addIf(/lijit\.com|sovrn\.com/i,"Sovrn / Lijit",ads);
+  addIf(/sharethrough\.com/i,"Sharethrough",ads);
   const tracking: string[] = [];
   addIf(/googletagmanager\.com\/gtm\.js|gtm-[a-z0-9]+/i,"Google Tag Manager",tracking);
   addIf(/google-analytics\.com|gtag\(['"]config['"]|googletag\(/i,"Google Analytics / Google tag",tracking);
@@ -221,6 +232,16 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   if (/paypal\.com\/sdk|paypalobjects\.com/i.test(allSources)) payments.push("PayPal");
   if (/checkout\.razorpay\.com|razorpay\.com/i.test(allSources)) payments.push("Razorpay");
   if (/braintreegateway\.com/i.test(allSources)) payments.push("Braintree");
+  if (/paystack\.com/i.test(allSources)) payments.push("Paystack");
+  if (/flutterwave\.com/i.test(allSources)) payments.push("Flutterwave");
+  if (/sslcommerz\.com/i.test(allSources)) payments.push("SSLCOMMERZ");
+  if (/bkash\.com/i.test(allSources)) payments.push("bKash");
+  if (/nagad\.com/i.test(allSources)) payments.push("Nagad");
+  if (/aamarpay\.com/i.test(allSources)) payments.push("aamarPay");
+  if (/portwallet\.com/i.test(allSources)) payments.push("PortWallet");
+  if (/paddle\.com\/checkout|cdn\.paddle\.com/i.test(allSources)) payments.push("Paddle");
+  if (/lemonsqueezy\.com/i.test(allSources)) payments.push("Lemon Squeezy");
+  if (/2checkout\.com|verifone\.com/i.test(allSources)) payments.push("2Checkout / Verifone");
   const versionSignals: string[] = [];
   const wpVersion = html.match(/<meta[^>]+name=["']generator["'][^>]+content=["'][^"']*WordPress\s+([0-9.]+)/i)?.[1];
   if (wpVersion) versionSignals.push("WordPress " + wpVersion);
@@ -286,6 +307,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   const fontSignals = unique([...html.matchAll(/(?:fonts\.googleapis\.com|fonts\.gstatic\.com|use\.typekit\.net|fonts\.adobe\.com)/gi)].map(m=>m[0].includes("google")?"Google Fonts":m[0].includes("typekit")||m[0].includes("adobe")?"Adobe Fonts":""));
   const scriptHosts = unique(scripts.map(tag=>attr(tag,"src")).filter(Boolean).map(src=>{try{return new URL(src,url).hostname}catch{return ""}})).slice(0,40);
   const cookieNames = headers.get("set-cookie") ? headers.get("set-cookie")!.split(",").map(v=>v.trim().split("=")[0]).filter(Boolean).slice(0,20) : [];
+  const scriptUrls = unique(scripts.map(tag=>attr(tag,"src")).filter(Boolean).map(src=>{try{return new URL(src,url).toString()}catch{return src}})).slice(0,30);
   const dns = await import("node:dns/promises");
   const [mxRecords, txtRecords, nsRecords] = await Promise.all([
     dns.resolveMx(url.hostname).then(rows=>rows.map(x=>x.exchange)).catch(()=>[] as string[]),
@@ -319,6 +341,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       {name:"Consent management platforms",status:consentTools.length?"detected":"not-detected",detail:unique(consentTools).join(", ")||"No known consent platform fingerprint detected."},
       {name:"Fonts",status:fontSignals.length?"detected":"not-detected",detail:fontSignals.join(", ")||"No known hosted font provider detected."},
       {name:"Third-party script hosts",status:scriptHosts.length?"detected":"possible",detail:scriptHosts.join(", ")||"No external script URLs exposed."},
+      {name:"Public script URL inventory",status:scriptUrls.length?"detected":"possible",detail:scriptUrls.length+" unique script URL(s) exposed in the initial HTML.",evidence:scriptUrls.join("\n")},
       {name:"Cookie names",status:cookieNames.length?"detected":"possible",detail:cookieNames.join(", ")||"No Set-Cookie header observed."}
     ]},
     {title:"DNS & Email Infrastructure",items:[
