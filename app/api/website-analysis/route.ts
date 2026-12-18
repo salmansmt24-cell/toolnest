@@ -32,7 +32,9 @@ function privateIp(ip: string): boolean {
 
 async function validatePublicUrl(input: string): Promise<URL> {
   let url: URL;
-  try { url = new URL(input); } catch { throw new Error("Enter a valid full URL, for example https://example.com"); }
+  const value = input.trim();
+  const normalized = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`;
+  try { url = new URL(normalized); } catch { throw new Error("Enter a valid website address, for example example.com or https://example.com"); }
   if (!["http:", "https:"].includes(url.protocol)) throw new Error("Only HTTP and HTTPS website URLs are supported.");
   if (url.username || url.password) throw new Error("URLs containing usernames or passwords are not allowed.");
   if (url.port && !["80", "443"].includes(url.port)) throw new Error("Only standard HTTP/HTTPS ports are supported.");
