@@ -69,7 +69,7 @@ export default function WebsiteTechAnalyzer() {
 
   return <div className="space-y-5">
     <form onSubmit={analyze} className="panel space-y-4">
-      <div><h2 className="text-lg font-bold">Enter a website URL</h2><p className="mt-1 text-sm text-slate-500">We inspect publicly accessible page HTML and response headers. No login required.</p></div>
+      <div><h2 className="text-lg font-bold">Enter a website URL</h2><p className="mt-1 text-sm text-slate-500">The ToolNest server inspects publicly accessible page HTML, sitemap files and HTTP response headers. No login required.</p></div>
       <label className="block text-sm font-semibold" htmlFor="website-tech-url">Website address</label>
       <div className="flex flex-col gap-2 sm:flex-row"><input id="website-tech-url" required type="url" inputMode="url" autoCapitalize="none" spellCheck={false} className="field min-w-0 flex-1" placeholder="https://example.com" value={url} onChange={e=>setUrl(e.target.value)}/><button className="btn inline-flex items-center justify-center gap-2 sm:min-w-40" disabled={busy}><Search size={17}/>{busy?"Analyzing…":"Analyze website"}</button></div>
       <p className="text-xs text-slate-500">Only public HTTP/HTTPS websites are supported. Private/local network addresses are blocked. Analysis may be incomplete if a site blocks automated requests.</p>
@@ -90,7 +90,7 @@ export default function WebsiteTechAnalyzer() {
       </section>
 
       <section className="panel space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-bold">Discovered website pages</h2><p className="mt-1 text-xs text-slate-500">Same-domain URLs found in the page links and sitemap.xml. This is a URL inventory, not a full crawl of every page.</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold dark:bg-slate-800">{report.pages?.length || 0} URLs</span></div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-bold">Discovered website pages</h2><p className="mt-1 text-xs text-slate-500">Up to 31 same-domain URLs found in page links and nested sitemap files. This is a limited URL inventory, not a full crawl of every page.</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold dark:bg-slate-800">{report.pages?.length || 0} URLs</span></div>
         <div className="max-h-[34rem] divide-y divide-slate-200 overflow-auto dark:divide-slate-700">{(report.pages || []).map(page=><details key={page.url} className="py-3"><summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-sm"><span className="min-w-0 flex-1"><span className="block font-semibold">{page.title || page.url}</span><span className="mt-1 block break-all text-xs text-emerald-700 dark:text-emerald-300">{page.url}</span></span><span className="shrink-0 text-xs text-slate-500">{page.source} · {page.status ? "HTTP "+page.status : "Unavailable"}</span></summary><div className="mt-3 grid gap-2 text-xs sm:grid-cols-2"><p><b>Meta description:</b> {page.description || "Not found"}</p><p><b>Headings:</b> {page.headings} · <b>Images:</b> {page.images} · <b>Links:</b> {page.links}</p><p className="sm:col-span-2"><b>H1:</b> {page.h1.join(" | ") || "Not found"}</p>{page.error&&<p className="text-amber-700 sm:col-span-2">{page.error}</p>}</div></details>)}</div>
       </section>
 
