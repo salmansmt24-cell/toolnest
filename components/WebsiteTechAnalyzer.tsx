@@ -58,6 +58,19 @@ export default function WebsiteTechAnalyzer() {
     a.href = href; a.download = "toolnest-website-report.json"; a.click(); URL.revokeObjectURL(href);
   }
 
+  function downloadCsv() {
+    if (!report) return;
+    const rows = [
+      ["type","section","name","status","detail","evidence","url"],
+      ...report.sections.flatMap(section => section.items.map(item => ["finding",section.title,item.name,item.status,item.detail,item.evidence || "",""])),
+      ...(report.pages || []).map(page => ["page",page.source,page.title || "Untitled",page.status ? String(page.status) : "unavailable",page.description || "",page.h1.join(" | "),page.url])
+    ];
+    const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g,'""') + '"').join(",")).join("\\r\\n");
+    const blob = new Blob(["\\uFEFF",csv], { type: "text/csv;charset=utf-8" });
+    const href = URL.createObjectURL(blob); const a = document.createElement("a");
+    a.href = href; a.download = "toolnest-website-report.csv"; a.click(); URL.revokeObjectURL(href);
+  }
+
   const summaryCards = report ? [
     { label: "CMS / Platform", value: report.summary.cms.join(", ") || "Not identified", Icon: Globe2 },
     { label: "Frameworks", value: report.summary.frameworks.join(", ") || "Not identified", Icon: Code2 },
@@ -79,7 +92,7 @@ export default function WebsiteTechAnalyzer() {
 
     {report&&<>
       <section className="panel space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className={"text-xs font-bold uppercase tracking-wider "+(report.scanMode==="limited"?"text-amber-600":"text-emerald-700")}>{report.scanMode==="limited"?"Limited website report · HTTP access blocked":"Full website report"}</p><h2 className="mt-1 break-all text-xl font-black">{report.title || report.url}</h2><a href={report.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex max-w-full items-center gap-1 break-all text-sm text-emerald-700 underline">{report.url}<ExternalLink size={13}/></a><p className="mt-2 text-xs text-slate-500">Checked {new Date(report.checkedAt).toLocaleString()} · HTTP {report.httpStatus}</p></div><div className="flex gap-2"><button type="button" onClick={()=>void copyReport()} className="btn-secondary inline-flex items-center gap-1.5 text-xs"><Copy size={14}/>{copied?"Copied":"Copy JSON"}</button><button type="button" onClick={downloadReport} className="btn-secondary inline-flex items-center gap-1.5 text-xs"><Download size={14}/>Download</button></div></div>
+        <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className={"text-xs font-bold uppercase tracking-wider "+(report.scanMode==="limited"?"text-amber-600":"text-emerald-700")}>{report.scanMode==="limited"?"Limited website report · HTTP access blocked":"Full website report"}</p><h2 className="mt-1 break-all text-xl font-black">{report.title || report.url}</h2><a href={report.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex max-w-full items-center gap-1 break-all text-sm text-emerald-700 underline">{report.url}<ExternalLink size={13}/></a><p className="mt-2 text-xs text-slate-500">Checked {new Date(report.checkedAt).toLocaleString()} · HTTP {report.httpStatus}</p></div><div className="flex gap-2"><button type="button" onClick={()=>void copyReport()} className="btn-secondary inline-flex items-center gap-1.5 text-xs"><Copy size={14}/>{copied?"Copied":"Copy JSON"}</button><button type="button" onClick={downloadReport} className="btn-secondary inline-flex items-center gap-1.5 text-xs"><Download size={14}/>JSON</button><button type="button" onClick={downloadCsv} className="btn-secondary inline-flex items-center gap-1.5 text-xs"><Download size={14}/>CSV</button></div></div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{summaryCards.map(({label,value,Icon})=><div key={label} className="min-w-0 rounded-xl border border-slate-200 p-4 dark:border-slate-700"><div className="flex items-center gap-2 text-xs font-semibold text-slate-500"><Icon size={15}/>{label}</div><p className="mt-2 break-words text-sm font-bold">{value}</p></div>)}</div>
         <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-900/60"><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-bold">On-page SEO quick score</p><p className="mt-1 text-xs text-slate-500">Based only on the checks below — not a Google ranking score.</p></div><p className="text-3xl font-black tabular-nums">{report.seoScore}<span className="text-sm text-slate-500">/100</span></p></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"><div className="h-full rounded-full bg-emerald-600" style={{width:report.seoScore+"%"}}/></div></div>
       </section>
