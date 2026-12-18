@@ -232,7 +232,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   const cmsExtended: string[] = [];
   if (/craft\\.cms|craft\\.cms|craft\\/app/i.test(allSources)) cmsExtended.push("Craft CMS");
   if (/typo3|typo3conf|typo3temp/i.test(allSources)) cmsExtended.push("TYPO3");
-  if (/umbraco|/i.test(allSources) && /umbraco/i.test(allSources)) cmsExtended.push("Umbraco");
+  if (/umbraco/i.test(allSources)) cmsExtended.push("Umbraco");
   if (/contentful\\.com|ctfassets\\.net/i.test(allSources)) cmsExtended.push("Contentful");
   if (/sanity\\.io|cdn\\.sanity\\.io/i.test(allSources)) cmsExtended.push("Sanity");
   if (/strapi|strapi\\.io/i.test(allSources)) cmsExtended.push("Strapi");
@@ -399,10 +399,11 @@ export async function POST(request: NextRequest) {
     if (cached && Date.now()-cached.at < 5*60*1000) return NextResponse.json(cached.data,{headers:{"Cache-Control":"no-store","X-ToolNest-Cache":"HIT"}});
     const page = await safeFetch(initial.toString(),MAX_HTML,false,5000);
     const origin = page.url.origin;
-    const [robots,sitemap] = await Promise.all([
-      safeFetch(origin+"/robots.txt",40_000,true,4000).then(r=>r.text).catch(()=> ""),
-      (async()=>{const primary=await safeFetch(origin+"/sitemap.xml",80_000,true,4000).then(r=>r.text).catch(()=> "");const refs=[...robots.matchAll(/^sitemap:\\s*(https?:\\/\\/\\S+)/gim)].map(m=>m[1]);const extras=await Promise.all(refs.slice(0,3).map(u=>safeFetch(u,80_000,true,4000).then(r=>r.text).catch(()=> "")));return [primary,...extras].filter(Boolean).join("\\n");})()
-    ]);
+    const robots = await safeFetch(origin+"/robots.txt",40_000,true,4000).then(r=>r.text).catch(()=> "");
+    const primarySitemap = await safeFetch(origin+"/sitemap.xml",80_000,true,4000).then(r=>r.text).catch(()=> "");
+    const sitemapRefs = [...robots.matchAll(/^sitemap:\\s*(https?:\\/\\/\\S+)/gim)].map(m=>m[1]);
+    const extraSitemaps = await Promise.all(sitemapRefs.slice(0,3).map(u=>safeFetch(u,80_000,true,4000).then(r=>r.text).catch(()=> "")));
+    const sitemap = [primarySitemap,...extraSitemaps].filter(Boolean).join("\\n");
     const report = await analyze(page.text,page.url,page.response.headers,robots,sitemap);
     cache.set(initial.toString(),{at:Date.now(),data:report});
     if(cache.size>100) cache.delete(cache.keys().next().value as string);
