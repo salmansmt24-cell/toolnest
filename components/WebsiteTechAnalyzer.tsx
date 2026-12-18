@@ -54,7 +54,7 @@ function BrandLogo({name,size=22}:{name:string;size?:number}) {
 function BrandList({value}:{value:string}) {
   const names=value.split(/[,;|]/).map(name=>name.trim()).filter(Boolean);
   if(!names.length || /^(not identified|not detected)$/i.test(value.trim())) return <p className="max-w-full break-words text-sm font-semibold text-slate-500">{value}</p>;
-  return <div className="flex w-full flex-col items-center gap-2 text-sm font-extrabold">{names.map((name,index)=><span key={name+index} className="inline-flex w-full min-w-0 items-center justify-center gap-2 text-left"><BrandLogo name={name} size={25}/><span className="min-w-0 break-words">{name}</span></span>)}</div>;
+  return <div className="flex w-full flex-col items-center gap-3 text-sm font-extrabold">{names.map((name,index)=><span key={name+index} className="flex min-w-0 flex-col items-center justify-center gap-1.5 text-center"><BrandLogo name={name} size={30}/><span className="min-w-0 break-words">{name}</span></span>)}</div>;
 }
 
 
