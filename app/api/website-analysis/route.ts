@@ -152,7 +152,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   const builders: string[] = [];
   if (/elementor/i.test(allSources)) builders.push("Elementor");
   if (/wpbakery|js_composer/i.test(allSources)) builders.push("WPBakery");
-  if (/et_pb_|divi/i.test(allSources)) builders.push("Divi");
+  if (cms.includes("WordPress") && /et_pb_|\/wp-content\/themes\/divi(?:\/|[/?])/i.test(allSources)) builders.push("Divi");
   if (/bricks\/|bricks-is-frontend/i.test(allSources)) builders.push("Bricks Builder");
   if (/oxygen-builder|ct_builder/i.test(allSources)) builders.push("Oxygen Builder");
   if (/beaver-builder|fl-builder/i.test(allSources)) builders.push("Beaver Builder");
@@ -338,7 +338,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
     {title:"Security Headers",items:securityHeaders.map(([key,label])=>({name:label,status:headers.has(key.toLowerCase())?"good":"warning",detail:headers.has(key.toLowerCase())?"Header is present.":"Header not observed on this response.",evidence:headers.get(key.toLowerCase())||undefined}))},
     {title:"Page & Content Overview",items:[{name:"Page title",status:title?"detected":"not-detected",detail:title||"No title."},{name:"Headings",status:"good",detail:"H1: "+h1.length+" · Images: "+images.length+" · Links: "+links.length},{name:"HTML language",status:lang?"detected":"not-detected",detail:lang||"Not specified."},{name:"Fetched page size",status:"good",detail:Math.round(new TextEncoder().encode(html).length/1024)+" KB of HTML inspected."}]}
   ];
-  const sitemapPages = [...sitemapText.matchAll(/<loc[^>]*>([\s\S]*?)<\/loc>/gi)].map(match=>decodeEntities(match[1]));
+  const sitemapPages = [...sitemapText.matchAll(/<loc[^>]*>([\s\S]*?)<\/loc>/gi)].map(match=>decodeEntities(match[1])).filter(candidate=>{try{return !/\.xml$/i.test(new URL(candidate,url).pathname)}catch{return false}});
   const linkedPages = links.map(tag=>attr(tag,"href")).filter(Boolean);
   const discoveredUrls = unique([url.toString(),...sitemapPages,...linkedPages].flatMap(candidate=>{
     try {
@@ -386,7 +386,7 @@ async function buildLimitedReport(url: URL, status: number, reason: string) {
       {title:"Technology Detection",items:[{name:"CMS, frameworks, plugins and scripts",status:"possible",detail:"Not inspected because readable public HTML was unavailable. No technology detections are fabricated."}]}
     ],
     pages:[],robots:{available:false,preview:""},sitemap:{available:false,preview:""},
-    disclaimer:"Limited mode: the website blocked the analyzer's HTTP request. This report contains DNS data only and does not claim to identify its CMS, framework, plugins, advertising or analytics. The analyzer does not bypass CAPTCHA, authentication, bot protection or access restrictions."
+    disclaimer:"Limited mode: the website blocked the analyzer server's HTTP request. This report contains DNS data only and does not claim to identify its CMS, framework, plugins, advertising or analytics. The analyzer does not bypass CAPTCHA, authentication, bot protection or access restrictions."
   };
 }
 
@@ -401,8 +401,10 @@ export async function POST(request: NextRequest) {
     const origin = page.url.origin;
     const robots = await safeFetch(origin+"/robots.txt",40_000,true,4000).then(r=>r.text).catch(()=> "");
     const primarySitemap = await safeFetch(origin+"/sitemap.xml",80_000,true,4000).then(r=>r.text).catch(()=> "");
-    const sitemapRefs = [...robots.matchAll(/^sitemap:\s*(https?:\/\/\S+)/gim)].map(m=>m[1]);
-    const extraSitemaps = await Promise.all(sitemapRefs.slice(0,3).map(u=>safeFetch(u,80_000,true,4000).then(r=>r.text).catch(()=> "")));
+    const robotsSitemaps = [...robots.matchAll(/^sitemap:\s*(https?:\/\/\S+)/gim)].map(m=>m[1]);
+    const indexSitemaps = [...primarySitemap.matchAll(/<loc[^>]*>([\s\S]*?)<\/loc>/gi)].map(m=>decodeEntities(m[1])).filter(u=>/\.xml(?:\?|$)/i.test(u));
+    const sitemapRefs = unique([...robotsSitemaps,...indexSitemaps]).slice(0,10);
+    const extraSitemaps = await Promise.all(sitemapRefs.map(u=>safeFetch(u,80_000,true,4000).then(r=>r.text).catch(()=> "")));
     const sitemap = [primarySitemap,...extraSitemaps].filter(Boolean).join("\n");
     const report = await analyze(page.text,page.url,page.response.headers,robots,sitemap);
     cache.set(initial.toString(),{at:Date.now(),data:report});
