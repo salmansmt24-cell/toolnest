@@ -227,6 +227,72 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   const jqueryVersion = html.match(/jquery-([0-9.]+)(?:\.min)?\.js/i)?.[1];
   if (jqueryVersion) versionSignals.push("jQuery " + jqueryVersion);
 
+
+  // Extended passive fingerprints inspired by public technology-profiler categories.
+  const cmsExtended: string[] = [];
+  if (/craft\\.cms|craft\\.cms|craft\\/app/i.test(allSources)) cmsExtended.push("Craft CMS");
+  if (/typo3|typo3conf|typo3temp/i.test(allSources)) cmsExtended.push("TYPO3");
+  if (/umbraco|/i.test(allSources) && /umbraco/i.test(allSources)) cmsExtended.push("Umbraco");
+  if (/contentful\\.com|ctfassets\\.net/i.test(allSources)) cmsExtended.push("Contentful");
+  if (/sanity\\.io|cdn\\.sanity\\.io/i.test(allSources)) cmsExtended.push("Sanity");
+  if (/strapi|strapi\\.io/i.test(allSources)) cmsExtended.push("Strapi");
+  if (/payloadcms|payload\\.cms/i.test(allSources)) cmsExtended.push("Payload CMS");
+  if (/directus\\.io|directus/i.test(allSources)) cmsExtended.push("Directus");
+  if (/hygraph\\.com|graphcms/i.test(allSources)) cmsExtended.push("Hygraph");
+  if (/kentico|kontent\\.ai/i.test(allSources)) cmsExtended.push("Kentico");
+  if (/sitecore/i.test(allSources)) cmsExtended.push("Sitecore");
+  if (/concrete5|concretecms/i.test(allSources)) cmsExtended.push("Concrete CMS");
+  cms.push(...cmsExtended);
+
+  const libraries: string[] = [];
+  if (/alpine(?:\\.min)?\\.js|x-data=/i.test(allSources)) libraries.push("Alpine.js");
+  if (/htmx(?:\\.min)?\\.js|hx-get=/i.test(allSources)) libraries.push("htmx");
+  if (/lodash(?:\\.min)?\\.js|lodash\\.js/i.test(allSources)) libraries.push("Lodash");
+  if (/gsap(?:\\.min)?\\.js|greensock/i.test(allSources)) libraries.push("GSAP");
+  if (/three(?:\\.min)?\\.js|threejs/i.test(allSources)) libraries.push("Three.js");
+  if (/swiper(?:\\.min)?\\.js|swiper-bundle/i.test(allSources)) libraries.push("Swiper");
+  if (/slick(?:\\.min)?\\.js|slick-carousel/i.test(allSources)) libraries.push("Slick Carousel");
+  if (/wow(?:\\.min)?\\.js|wow\\.js/i.test(allSources)) libraries.push("WOW.js");
+  if (/aos(?:\\.min)?\\.js|aos\\.css/i.test(allSources)) libraries.push("AOS");
+  if (/moment(?:\\.min)?\\.js|moment\\.js/i.test(allSources)) libraries.push("Moment.js");
+  if (/dayjs(?:\\.min)?\\.js/i.test(allSources)) libraries.push("Day.js");
+  if (/chart(?:\\.min)?\\.js|chartjs/i.test(allSources)) libraries.push("Chart.js");
+  if (/recharts/i.test(allSources)) libraries.push("Recharts");
+  if (/monaco-editor|monaco\\.min/i.test(allSources)) libraries.push("Monaco Editor");
+  if (/codemirror/i.test(allSources)) libraries.push("CodeMirror");
+  if (/firebaseapp\\.com|firebase\\.googleapis\\.com/i.test(allSources)) libraries.push("Firebase");
+  if (/supabase\\.co|supabase-js/i.test(allSources)) libraries.push("Supabase");
+  if (/sentry\\.io|sentry-browser/i.test(allSources)) libraries.push("Sentry");
+  if (/bugsnag\\.com/i.test(allSources)) libraries.push("Bugsnag");
+
+  const analyticsExtended: string[] = [];
+  if (/matomo\\.js|piwik\\.js|_paq\\.push/i.test(allSources)) analyticsExtended.push("Matomo");
+  if (/plausible\\.io|plausible\\.js/i.test(allSources)) analyticsExtended.push("Plausible");
+  if (/umami\\.is|umami\\.js/i.test(allSources)) analyticsExtended.push("Umami Analytics");
+  if (/posthog\\.com|posthog\\.js/i.test(allSources)) analyticsExtended.push("PostHog");
+  if (/segment\\.com|analytics\\.load\\(/i.test(allSources)) analyticsExtended.push("Segment");
+  if (/amplitude\\.com|amplitude\\.getinstance/i.test(allSources)) analyticsExtended.push("Amplitude");
+  if (/mixpanel\\.com|mixpanel\\.init/i.test(allSources)) analyticsExtended.push("Mixpanel");
+  if (/heap\\.io|heap\\.load/i.test(allSources)) analyticsExtended.push("Heap");
+  tracking.push(...analyticsExtended);
+
+  const consentTools: string[] = [];
+  if (/onetrust|cookielaw\\.org/i.test(allSources)) consentTools.push("OneTrust");
+  if (/cookiebot|consent\\.cookiebot/i.test(allSources)) consentTools.push("Cookiebot");
+  if (/ iubenda |iubenda\\.com/i.test(" "+allSources+" ")) consentTools.push("iubenda");
+  if (/termly\\.io/i.test(allSources)) consentTools.push("Termly");
+  if (/cookieyes|cky-consent/i.test(allSources)) consentTools.push("CookieYes");
+
+  const fontSignals = unique([...html.matchAll(/(?:fonts\\.googleapis\\.com|fonts\\.gstatic\\.com|use\\.typekit\\.net|fonts\\.adobe\\.com)/gi)].map(m=>m[0].includes("google")?"Google Fonts":m[0].includes("typekit")||m[0].includes("adobe")?"Adobe Fonts":""));
+  const scriptHosts = unique(scripts.map(tag=>attr(tag,"src")).filter(Boolean).map(src=>{try{return new URL(src,url).hostname}catch{return ""}})).slice(0,40);
+  const cookieNames = headers.get("set-cookie") ? headers.get("set-cookie")!.split(",").map(v=>v.trim().split("=")[0]).filter(Boolean).slice(0,20) : [];
+  const dns = await import("node:dns/promises");
+  const [mxRecords, txtRecords, nsRecords] = await Promise.all([
+    dns.resolveMx(url.hostname).then(rows=>rows.map(x=>x.exchange)).catch(()=>[] as string[]),
+    dns.resolveTxt(url.hostname).then(rows=>rows.map(x=>x.join("")).filter(x=>/v=spf1|google-site-verification|MS=|facebook-domain-verification|atlassian-domain-verification|stripe-verification|apple-domain/i.test(x)).slice(0,12)).catch(()=>[] as string[]),
+    dns.resolveNs(url.hostname).catch(()=>[] as string[])
+  ]);
+
   const securityHeaders = [
     ["Strict-Transport-Security","HSTS"],["Content-Security-Policy","Content Security Policy"],["X-Content-Type-Options","MIME sniffing protection"],["X-Frame-Options","Clickjacking protection"],["Referrer-Policy","Referrer policy"],["Permissions-Policy","Permissions policy"]
   ] as const;
@@ -245,7 +311,22 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
     {name:"robots.txt",status:robotsText?"good":"possible",detail:robotsText?"robots.txt is available at the standard location.":"robots.txt was not found or could not be read."}
   ];
   const score = Math.round(seoChecks.reduce((sum,item)=>sum+(item.status==="good"?1:item.status==="warning"?0.45:item.status==="possible"?0.35:0),0)/seoChecks.length*100);
+
   const sections: Section[] = [
+    {title:"Additional Technology Signals",items:[
+      {name:"Additional CMS / headless platforms",status:cmsExtended.length?"detected":"not-detected",detail:unique(cmsExtended).join(", ")||"No additional CMS fingerprints detected."},
+      {name:"JavaScript libraries & developer tools",status:libraries.length?"detected":"not-detected",detail:unique(libraries).join(", ")||"No additional library fingerprints detected."},
+      {name:"Consent management platforms",status:consentTools.length?"detected":"not-detected",detail:unique(consentTools).join(", ")||"No known consent platform fingerprint detected."},
+      {name:"Fonts",status:fontSignals.length?"detected":"not-detected",detail:fontSignals.join(", ")||"No known hosted font provider detected."},
+      {name:"Third-party script hosts",status:scriptHosts.length?"detected":"possible",detail:scriptHosts.join(", ")||"No external script URLs exposed."},
+      {name:"Cookie names",status:cookieNames.length?"detected":"possible",detail:cookieNames.join(", ")||"No Set-Cookie header observed."}
+    ]},
+    {title:"DNS & Email Infrastructure",items:[
+      {name:"Mail providers (MX)",status:mxRecords.length?"detected":"possible",detail:mxRecords.join(", ")||"No MX records found."},
+      {name:"Domain verification / SPF signals",status:txtRecords.length?"detected":"possible",detail:txtRecords.join(" · ")||"No selected TXT verification/SPF records found."},
+      {name:"Nameservers",status:nsRecords.length?"detected":"possible",detail:nsRecords.join(", ")||"No nameserver records found."}
+    ]},
+
     {title:"CMS & Website Platform",items:[{name:"Content management system",status:cms.length?"detected":"possible",detail:cms.length?unique(cms).join(", "):"No common CMS fingerprint detected. Could be custom-built or the CMS may hide its fingerprints."},{name:"Page builder",status:builders.length?"detected":"not-detected",detail:builders.length?unique(builders).join(", "):"No known page builder fingerprint detected."},{name:"WordPress theme",status:theme?"detected":cms.includes("WordPress")?"possible":"not-detected",detail:theme||"Theme could not be identified from public asset URLs."},{name:"WordPress plugins",status:plugins.length?"detected":cms.includes("WordPress")?"possible":"not-detected",detail:plugins.length?plugins.length+" plugin path(s) exposed in public HTML/assets.": "No plugin paths exposed. Private or inactive plugins cannot be seen.",evidence:plugins.join(", ")}]},
     {title:"Frameworks & Frontend Libraries",items:[{name:"Detected technologies",status:framework.length?"detected":"possible",detail:unique(framework).join(", ")||"No common framework/library fingerprint detected."},{name:"Scripts",status:"good",detail:scripts.length+" script tag(s) found."},{name:"Stylesheets",status:"good",detail:styles.length+" stylesheet link(s) found."}]},
     {title:"Ecommerce & Payments",items:[{name:"Ecommerce platforms",status:ecommerce.length?"detected":"not-detected",detail:unique(ecommerce).join(", ")||"No public ecommerce fingerprints detected.",evidence:unique(ecommerce).join(", ")},{name:"Payment providers",status:payments.length?"detected":"not-detected",detail:unique(payments).join(", ")||"No public payment provider fingerprints detected.",evidence:unique(payments).join(", ")}]},
@@ -266,7 +347,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       parsed.hash = "";
       return [parsed.toString()];
     } catch { return []; }
-  })).slice(0,12);
+  })).slice(0,31);
   const pages = await Promise.all(discoveredUrls.map(async (pageUrl,index) => {
     const source = index===0?"Current page":sitemapPages.some(candidate=>{try{return new URL(candidate,url).toString()===pageUrl}catch{return false}})?"Sitemap":"Internal link";
     try {
@@ -280,7 +361,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       return {url:pageUrl,source,status:0,title:"Could not inspect this page",description:"",h1:[],headings:0,images:0,links:0,error:error instanceof Error?error.message:"Fetch failed"};
     }
   }));
-  return {scanMode:"full",pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
+  return {scanMode:"full",pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and sitemap sources. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
 }
 
 
@@ -320,7 +401,7 @@ export async function POST(request: NextRequest) {
     const origin = page.url.origin;
     const [robots,sitemap] = await Promise.all([
       safeFetch(origin+"/robots.txt",40_000,true,4000).then(r=>r.text).catch(()=> ""),
-      safeFetch(origin+"/sitemap.xml",80_000,true,4000).then(r=>r.text).catch(()=> "")
+      (async()=>{const primary=await safeFetch(origin+"/sitemap.xml",80_000,true,4000).then(r=>r.text).catch(()=> "");const refs=[...robots.matchAll(/^sitemap:\\s*(https?:\\/\\/\\S+)/gim)].map(m=>m[1]);const extras=await Promise.all(refs.slice(0,3).map(u=>safeFetch(u,80_000,true,4000).then(r=>r.text).catch(()=> "")));return [primary,...extras].filter(Boolean).join("\\n");})()
     ]);
     const report = await analyze(page.text,page.url,page.response.headers,robots,sitemap);
     cache.set(initial.toString(),{at:Date.now(),data:report});
