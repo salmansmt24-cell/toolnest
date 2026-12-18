@@ -371,7 +371,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       parsed.hash = "";
       return [parsed.toString()];
     } catch { return []; }
-  })).slice(0,4);
+  })).slice(0,10);
   const pages = await Promise.all(discoveredUrls.map(async (pageUrl,index) => {
     const source = index===0?"Current page":sitemapPages.some(candidate=>{try{return new URL(candidate,url).toString()===pageUrl}catch{return false}})?"Sitemap":"Internal link";
     try {
