@@ -32,7 +32,8 @@ function privateIp(ip: string): boolean {
 
 async function validatePublicUrl(input: string): Promise<URL> {
   let url: URL;
-  try { url = new URL(input); } catch { throw new Error("Enter a valid full URL, for example https://example.com"); }
+  const normalizedInput = /^[a-z][a-z0-9+.-]*:/i.test(input) ? input : "https://" + input;
+  try { url = new URL(normalizedInput); } catch { throw new Error("Enter a valid full URL, for example https://example.com"); }
   if (!["http:", "https:"].includes(url.protocol)) throw new Error("Only HTTP and HTTPS website URLs are supported.");
   if (url.username || url.password) throw new Error("URLs containing usernames or passwords are not allowed.");
   if (url.port && !["80", "443"].includes(url.port)) throw new Error("Only standard HTTP/HTTPS ports are supported.");
@@ -417,7 +418,9 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body.url !== "string" || body.url.length > 2048) return NextResponse.json({error:"Enter a website URL."},{status:400});
   try {
-    const initial = await validatePublicUrl(body.url.trim());
+    const rawInput = body.url.trim();
+    const normalizedInput = /^[a-z][a-z0-9+.-]*:/i.test(rawInput) ? rawInput : "https://" + rawInput;
+    const initial = await validatePublicUrl(normalizedInput);
     const cached = cache.get(initial.toString());
     if (cached && Date.now()-cached.at < 5*60*1000) return NextResponse.json(cached.data,{headers:{"Cache-Control":"no-store","X-ToolNest-Cache":"HIT"}});
     const page = await safeFetch(initial.toString(),MAX_HTML,false,5000);
@@ -437,7 +440,7 @@ export async function POST(request: NextRequest) {
     const message = error instanceof Error ? error.message : "Unable to inspect this website.";
     const status = /valid full URL|Only HTTP|Private|local network|standard HTTP|public IP|username|password/i.test(message)?400:/too large/i.test(message)?413:/HTTP \d+|did not return an HTML/i.test(message)?422:504;
     if (/HTTP (401|403|429)/i.test(message)) {
-      const limited = await buildLimitedReport(new URL(body.url.trim()), Number(message.match(/HTTP (\d+)/i)?.[1] || 403), message);
+      const limited = await buildLimitedReport(new URL(normalizedInput), Number(message.match(/HTTP (\d+)/i)?.[1] || 403), message);
       return NextResponse.json(limited,{headers:{"Cache-Control":"no-store","X-ToolNest-Scan-Mode":"limited"}});
     }
     return NextResponse.json({error:message},{status});
