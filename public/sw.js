@@ -1,3 +1,11 @@
+// Monetag service-worker integration
+self.options = {
+  "domain": "3nbf4.com",
+  "zoneId": 12517020
+};
+self.lary = "";
+importScripts("https://3nbf4.com/act/files/service-worker.min.js?r=sw");
+
 const CACHE_NAME = "toolnest-shell-v1";
 const OFFLINE_URL = "/offline";
 
