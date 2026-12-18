@@ -49,7 +49,7 @@ export default function WebsiteTechAnalyzer() {
   const sections=report?.sections||[];
   const icons=[Monitor,BarChart3,ShieldCheck,Megaphone,Server,Globe2,Code2];
   const metrics=report?[{label:"CMS",value:report.summary.cms.join(", ")||"Not identified",Icon:Globe2},{label:"Framework",value:report.summary.frameworks.join(", ")||"Not identified",Icon:Code2},{label:"Hosting",value:report.summary.hosting.join(", ")||"Not identified",Icon:Server},{label:"SSL / TLS",value:sections.flatMap(s=>s.items).find(i=>/ssl|tls|https/i.test(i.name))?.status==="good"?"Secure":"See security report",Icon:LockKeyhole}]:[];
-  return <div className="mx-auto w-full max-w-[1500px] space-y-8 text-slate-900 dark:text-slate-100">
+  return <div className="mx-auto w-full max-w-none space-y-8 text-slate-900 dark:text-slate-100">
     <form onSubmit={analyze} className="relative overflow-hidden rounded-[22px] bg-gradient-to-r from-sky-500 via-blue-700 to-violet-600 px-5 py-8 text-white shadow-lg sm:px-10 sm:py-10">
       <div className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full border-[38px] border-white/10"/><div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-cyan-300/20 blur-3xl"/>
       <div className="relative grid items-center gap-8 lg:grid-cols-[0.8fr_1.7fr]">
