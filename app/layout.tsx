@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: { default: "ToolNest — Free Online Tools", template: "%s | ToolNest" },
   description: "Free online tools for images, PDFs, text, developers and SEO.",
   robots: { index: true, follow: true },
+  verification: { google: "Fa9cMmnlYFpA8VfoVYG5YMOU-NhbAXDEihrsxGVkqOA" },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "ToolNest", statusBarStyle: "default" },
 };
