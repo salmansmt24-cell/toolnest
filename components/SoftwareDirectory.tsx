@@ -72,7 +72,7 @@ export default function SoftwareDirectory({ initialQuery = "" }: { initialQuery?
           </article>;
         })}
       </div> : <div className="mt-8 rounded-2xl border border-dashed border-slate-300 px-5 py-14 text-center dark:border-slate-700"><p className="font-bold">No matching software found</p><p className="mt-1 text-sm text-slate-500">Try a different search or category.</p><button onClick={() => {setQuery("");setCategory("all");}} className="mt-4 text-sm font-bold text-violet-700">Clear filters</button></div>}
-      <p className="mx-auto mt-6 max-w-6xl text-xs leading-6 text-slate-500">Listings are editorial starting points, not rankings or hands-on test results. Features, regional availability and pricing can change; confirm details on each provider's official website.</p>
+      <p className="mx-auto mt-6 max-w-6xl text-xs leading-6 text-slate-500">Listings are editorial starting points, not rankings or hands-on test results. Features, regional availability and pricing can change; confirm details on each provider&apos;s official website.</p>
     </div>
   );
 }
