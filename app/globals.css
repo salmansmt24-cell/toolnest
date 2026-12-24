@@ -1,4 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");\n@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
+@import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 :root{--ink:#111827;--muted:#64748b;--surface:#fff;--page:#fff;--line:#e8e7f0;--purple:#5426c8;--purple-dark:#3f18a7;--lavender:#f0edff}
 *{box-sizing:border-box}
