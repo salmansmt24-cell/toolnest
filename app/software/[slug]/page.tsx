@@ -58,7 +58,8 @@ export default async function SoftwareDetailPage({ params }: Props) {
   };
 
   return <main className="mx-auto max-w-5xl px-5 py-12 md:py-16">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\\\u003c") }} />\n    <nav aria-label="Breadcrumb" className="text-sm text-slate-500"><Link href="/software" className="font-semibold text-emerald-700 hover:underline dark:text-emerald-300">Software directory</Link><span className="px-2">/</span><span>{item.name}</span></nav>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+    <nav aria-label="Breadcrumb" className="text-sm text-slate-500"><Link href="/software" className="font-semibold text-emerald-700 hover:underline dark:text-emerald-300">Software directory</Link><span className="px-2">/</span><span>{item.name}</span></nav>
     <header className="mt-8 rounded-3xl border border-emerald-100 bg-[#f1f7f1] p-7 dark:border-slate-700 dark:bg-[#142033] md:p-10">
       <p className="text-xs font-extrabold uppercase tracking-[.2em] text-emerald-800 dark:text-emerald-300">{item.category} software</p>
       <h1 className="mt-3 text-4xl font-black tracking-tight text-slate-900 dark:text-white md:text-5xl">{item.name}: overview and things to consider</h1>
