@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSoftware, softwareListings } from "@/lib/software";
+import { siteUrl } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -15,8 +16,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!item) return { title: "Software not found" };
   return {
     title: `${item.name}: Use Cases, Strengths & Things to Check`,
-    description: `Explore what ${item.name} is designed for, its practical strengths, limitations to consider and official website.`,
+    description: `${item.summary} Learn who it may suit, key considerations and where to verify current plans.`,
     alternates: { canonical: `/software/${item.slug}` },
+    openGraph: {
+      type: "article",
+      title: `${item.name}: Use Cases, Strengths & Things to Check`,
+      description: item.summary,
+      url: `/software/${item.slug}`,
+    },
   };
 }
 
@@ -26,14 +33,38 @@ export default async function SoftwareDetailPage({ params }: Props) {
   if (!item) notFound();
 
   const comparisonSlug = item.slug === "chatgpt" ? "claude" : "chatgpt";
+  const comparisonName = item.slug === "chatgpt" ? "Claude" : "ChatGPT";
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        name: item.name,
+        description: item.summary,
+        applicationCategory: "WebApplication",
+        applicationSubCategory: item.category,
+        operatingSystem: "Web browser",
+        url: item.website,
+        isAccessibleForFree: true,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: "Software directory", item: `${siteUrl}/software` },
+          { "@type": "ListItem", position: 3, name: item.name, item: `${siteUrl}/software/${item.slug}` },
+        ],
+      },
+    ],
+  };
 
   return <main className="mx-auto max-w-5xl px-5 py-12 md:py-16">
-    <nav aria-label="Breadcrumb" className="text-sm text-slate-500"><Link href="/software" className="font-semibold text-emerald-700 hover:underline dark:text-emerald-300">Software directory</Link><span className="px-2">/</span><span>{item.name}</span></nav>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\\\u003c") }} />\n    <nav aria-label="Breadcrumb" className="text-sm text-slate-500"><Link href="/software" className="font-semibold text-emerald-700 hover:underline dark:text-emerald-300">Software directory</Link><span className="px-2">/</span><span>{item.name}</span></nav>
     <header className="mt-8 rounded-3xl border border-emerald-100 bg-[#f1f7f1] p-7 dark:border-slate-700 dark:bg-[#142033] md:p-10">
       <p className="text-xs font-extrabold uppercase tracking-[.2em] text-emerald-800 dark:text-emerald-300">{item.category} software</p>
       <h1 className="mt-3 text-4xl font-black tracking-tight text-slate-900 dark:text-white md:text-5xl">{item.name}: overview and things to consider</h1>
       <p className="mt-5 max-w-3xl text-base leading-8 text-slate-600 dark:text-slate-300">{item.summary}</p>
-      <div className="mt-7 flex flex-wrap gap-3"><a href={item.website} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#1d5b43] px-5 py-3 text-sm font-bold text-white">Visit official website ↗</a><Link href={`/software/compare?tools=${item.slug},${comparisonSlug}`} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 dark:border-slate-600 dark:text-slate-200">Compare with ChatGPT</Link></div>
+      <div className="mt-7 flex flex-wrap gap-3"><a href={item.website} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#1d5b43] px-5 py-3 text-sm font-bold text-white">Visit official website ↗</a><Link href={`/software/compare?tools=${item.slug},${comparisonSlug}`} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 dark:border-slate-600 dark:text-slate-200">Compare with {comparisonName}</Link></div>
     </header>
     <section className="mt-10 grid gap-6 md:grid-cols-2">
       <article className="rounded-2xl border border-slate-200 p-6 dark:border-slate-700"><h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Who may find it useful?</h2><p className="mt-3 leading-7 text-slate-600 dark:text-slate-300">{item.bestFor}</p></article>
