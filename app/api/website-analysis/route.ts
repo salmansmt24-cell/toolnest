@@ -101,6 +101,9 @@ function attr(tag: string, name: string): string {
 function cleanText(html: string): string {
   return decodeEntities(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).slice(0, 500);
 }
+function cleanContentText(html: string): string {
+  return decodeEntities(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
+}
 function unique(items: string[]): string[] { return [...new Set(items.filter(Boolean))]; }
 
 async function analyze(html: string, url: URL, headers: Headers, robotsText: string, sitemapText: string) {
@@ -246,11 +249,13 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   };
   const stopWords = new Set("about after again all also and any are because been before being but can could did do does doing for from had has have he her here how i if in into is it its may more most not of on or our out over she should so than that the their them then there these they this those through to too was we were what when where which who will with you your".split(" "));
   const wordCounts = new Map<string, number>();
-  const visibleText = cleanText(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")).toLowerCase();
-  for (const word of visibleText.match(/[a-z][a-z0-9-]{2,}/g) || []) {
+  const visibleText = cleanContentText(html).toLowerCase();
+  const contentWords = visibleText.match(/[\p{L}][\p{L}\p{N}’'-]{2,}/gu) || [];
+  for (const word of contentWords) {
     if (!stopWords.has(word)) wordCounts.set(word, (wordCounts.get(word) || 0) + 1);
   }
   const keywordAnalysis = {
+    wordCount: contentWords.length,
     topKeywords: [...wordCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([keyword, count]) => ({keyword, count})),
     note: "On-page word frequency only; not Google search volume, keyword difficulty or verified ranking position."
   };
@@ -272,7 +277,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       const pageTitle = cleanText((pageHtml.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"");
       const pageDescription = attr([...pageHtml.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0]).find(tag=>attr(tag,"name").toLowerCase()==="description")||"","content");
       const pageH1 = [...pageHtml.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(m=>cleanText(m[1])).slice(0,3);
-      return {url:result.url.toString(),source,status:result.response.status,title:pageTitle,description:pageDescription,h1:pageH1,headings:(pageHtml.match(/<h[1-6]\b/gi)||[]).length,images:(pageHtml.match(/<img\b/gi)||[]).length,links:(pageHtml.match(/<a\b/gi)||[]).length};
+      return {url:result.url.toString(),source,status:result.response.status,title:pageTitle,description:pageDescription,h1:pageH1,headings:(pageHtml.match(/<h[1-6]\b/gi)||[]).length,wordCount:(cleanContentText(pageHtml).match(/[\p{L}][\p{L}\p{N}’\x27-]{2,}/gu)||[]).length,images:(pageHtml.match(/<img\b/gi)||[]).length,links:(pageHtml.match(/<a\b/gi)||[]).length};
     } catch (error) {
       return {url:pageUrl,source,status:0,title:"Could not inspect this page",description:"",h1:[],headings:0,images:0,links:0,error:error instanceof Error?error.message:"Fetch failed"};
     }
