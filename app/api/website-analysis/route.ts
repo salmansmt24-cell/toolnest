@@ -223,6 +223,18 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
     {title:"Security Headers",items:securityHeaders.map(([key,label])=>({name:label,status:headers.has(key.toLowerCase())?"good":"warning",detail:headers.has(key.toLowerCase())?"Header is present.":"Header not observed on this response.",evidence:headers.get(key.toLowerCase())||undefined}))},
     {title:"Page & Content Overview",items:[{name:"Page title",status:title?"detected":"not-detected",detail:title||"No title."},{name:"Headings",status:"good",detail:"H1: "+h1.length+" · Images: "+images.length+" · Links: "+links.length},{name:"HTML language",status:lang?"detected":"not-detected",detail:lang||"Not specified."},{name:"Fetched page size",status:"good",detail:Math.round(new TextEncoder().encode(html).length/1024)+" KB of HTML inspected."}]}
   ];
+  const linkRecords = links.map(tag => {
+    const href=attr(tag,"href"); if(!href) return null;
+    try { const target=new URL(href,url); if(!["http:","https:"].includes(target.protocol)) return null;
+      return {url:target.toString(),type:target.origin===url.origin?"internal":"external",anchor:cleanText(tag.replace(/^<a\\b[^>]*>/i,"").replace(/<\\/a>$/i,""))||"(empty anchor)",rel:attr(tag,"rel")};
+    } catch { return null; }
+  }).filter((item): item is {url:string;type:string;anchor:string;rel:string} => !!item);
+  const linkAnalysis={total:linkRecords.length,internal:linkRecords.filter(x=>x.type==="internal").length,external:linkRecords.filter(x=>x.type==="external").length,nofollow:linkRecords.filter(x=>/\\b(nofollow|sponsored|ugc)\\b/i.test(x.rel)).length,links:linkRecords.slice(0,100)};
+  const stopWords=new Set("about after again all also and any are because been before being but can could did do does doing for from had has have he her here how i if in into is it its may more most not of on or our out over she should so than that the their them then there these they this those through to too was we were what when where which who will with you your".split(" "));
+  const wordCounts=new Map<string,number>();
+  const visibleText=cleanText(html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi," ").replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi," ")).toLowerCase();
+  for(const word of visibleText.match(/[a-z][a-z0-9-]{2,}/g)||[]) if(!stopWords.has(word)) wordCounts.set(word,(wordCounts.get(word)||0)+1);
+  const keywordAnalysis={topKeywords:[...wordCounts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,20).map(([keyword,count])=>({keyword,count})),note:"On-page word frequency only; not Google search volume, keyword difficulty or verified ranking position."};
   const sitemapPages = [...sitemapText.matchAll(/<loc[^>]*>([\s\S]*?)<\/loc>/gi)].map(match=>decodeEntities(match[1]));
   const linkedPages = links.map(tag=>attr(tag,"href")).filter(Boolean);
   const discoveredUrls = unique([url.toString(),...sitemapPages,...linkedPages].flatMap(candidate=>{
@@ -246,7 +258,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       return {url:pageUrl,source,status:0,title:"Could not inspect this page",description:"",h1:[],headings:0,images:0,links:0,error:error instanceof Error?error.message:"Fetch failed"};
     }
   }));
-  return {pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
+  return {linkAnalysis,keywordAnalysis,pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
 }
 
 export async function POST(request: NextRequest) {
