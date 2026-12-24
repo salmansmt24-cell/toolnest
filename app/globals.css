@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");\n@import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 :root{--ink:#111827;--muted:#64748b;--surface:#fff;--page:#fff;--line:#e8e7f0;--purple:#5426c8;--purple-dark:#3f18a7;--lavender:#f0edff}
 *{box-sizing:border-box}
@@ -56,3 +56,21 @@ main:not([data-toolnest-legacy]) .btn:hover{background:#3f18a7}
 body:has(main[data-toolnest-legacy="website-tech-analyzer"]) .site-header{background:#fbfcf9ed;border-color:#e2e9e1}
 body:has(main[data-toolnest-legacy="website-tech-analyzer"]) .site-footer{background:#fff;color:#18352b;border-color:#e2e9e1}
 body:has(main[data-toolnest-legacy="website-tech-analyzer"]) .site-footer a,body:has(main[data-toolnest-legacy="website-tech-analyzer"]) .site-footer p,body:has(main[data-toolnest-legacy="website-tech-analyzer"]) .site-footer span{color:#64748b}
+
+/* Reference-matched ToolNest brand typography and navigation */
+body{font-family:Inter,Arial,sans-serif;letter-spacing:-.012em}
+.site-header{background:rgba(255,255,255,.96);border-bottom:1px solid #e8e6ef}
+.site-header .site-shell{max-width:1280px;min-height:62px;padding-inline:30px}
+.site-header nav a{letter-spacing:-.02em}
+.site-header nav a:hover{color:#4c22bd}
+.site-header a[aria-label="ToolNest home"]{gap:9px}
+.site-header a[aria-label="ToolNest home"] svg{width:43px;height:43px}
+.site-footer{background:#0d1729;color:#f8f7ff}
+.site-footer .site-shell{max-width:1280px}
+.site-footer a:hover{color:#c7b4ff}
+.site-section{padding-block:27px}
+.site-section-heading{margin-bottom:13px}
+.site-section-heading h2{font-size:21px;font-weight:850;letter-spacing:-.045em}
+.site-card{border-radius:14px}
+.site-gradient{background:linear-gradient(112deg,#f0edff 0%,#eaf1ff 52%,#f2eaff 100%)}
+@media(max-width:640px){.site-header .site-shell{padding-inline:16px}}
