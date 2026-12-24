@@ -241,7 +241,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
     total: linkRecords.length,
     internal: linkRecords.filter(x => x.type === "internal").length,
     external: linkRecords.filter(x => x.type === "external").length,
-    nofollow: linkRecords.filter(x => /\\b(nofollow|sponsored|ugc)\\b/i.test(x.rel)).length,
+    nofollow: linkRecords.filter(x => /\b(nofollow|sponsored|ugc)\b/i.test(x.rel)).length,
     links: linkRecords.slice(0, 100)
   };
   const stopWords = new Set("about after again all also and any are because been before being but can could did do does doing for from had has have he her here how i if in into is it its may more most not of on or our out over she should so than that the their them then there these they this those through to too was we were what when where which who will with you your".split(" "));
