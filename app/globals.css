@@ -87,3 +87,12 @@ body{font-family:Inter,Arial,sans-serif;letter-spacing:-.012em}
 @media(min-width:1280px){.site-shell{padding-inline:32px}}
 @media(max-width:767px){.hero-art{min-height:270px}.site-section{padding-block:25px}.guide-card{min-height:unset}}
 body:has(main[data-toolnest-legacy="website-tech-analyzer"]) .site-header{min-height:unset}
+
+/* Finish shared page palette and match the approved ToolNest reference */
+main:not([data-toolnest-legacy]) [class~="bg-[#f0f5ef]"]{background:linear-gradient(112deg,#f0edff 0%,#eaf1ff 52%,#f2eaff 100%)}
+main:not([data-toolnest-legacy]) [class~="bg-[#edf5ee]"]{background:#f3efff}
+main:not([data-toolnest-legacy]) [class~="text-[#18352b]"]{color:#0f172a!important}
+main:not([data-toolnest-legacy]) [class~="bg-[#1d5b43]"]{background-color:#5426c8!important}
+main:not([data-toolnest-legacy]) [class*="border-emerald"]{border-color:#ded3ff}
+main:not([data-toolnest-legacy]) [class*="dark:bg-emerald"]{background-color:#24164a}
+main:not([data-toolnest-legacy]) [class*="dark:border-emerald"]{border-color:#59429a}
