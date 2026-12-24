@@ -50,7 +50,8 @@ async function validatePublicUrl(input: string): Promise<URL> {
   return url;
 }
 
-async function safeFetch(input: string, maxBytes = MAX_HTML, allowText = false, timeoutMs = TIMEOUT_MS): Promise<{ url: URL; response: Response; text: string }> {
+async function safeFetch(input: string, maxBytes = MAX_HTML, allowText = false, timeoutMs = TIMEOUT_MS): Promise<{ url: URL; response: Response; text: string; elapsedMs: number }> {
+  const startedAt = Date.now();
   let current = await validatePublicUrl(input);
   for (let redirects = 0; redirects <= 3; redirects++) {
     const response = await fetch(current, {
@@ -86,7 +87,7 @@ async function safeFetch(input: string, maxBytes = MAX_HTML, allowText = false, 
     const bytes = new Uint8Array(total);
     let offset = 0;
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
-    return { url: current, response, text: new TextDecoder("utf-8", { fatal: false }).decode(bytes) };
+    return { url: current, response, text: new TextDecoder("utf-8", { fatal: false }).decode(bytes), elapsedMs: Date.now()-startedAt };
   }
   throw new Error("Unable to reach the website.");
 }
@@ -106,7 +107,44 @@ function cleanContentText(html: string): string {
 }
 function unique(items: string[]): string[] { return [...new Set(items.filter(Boolean))]; }
 
-async function analyze(html: string, url: URL, headers: Headers, robotsText: string, sitemapText: string) {
+type LinkCheck = { url: string; status: number | null; finalUrl: string; redirects: number; state: "ok" | "redirect" | "broken" | "blocked" | "unknown"; error?: string };
+async function checkPublicLink(input: string): Promise<LinkCheck> {
+  let current = await validatePublicUrl(input);
+  let redirects = 0;
+  for (let attempt=0; attempt<=4; attempt++) {
+    let response = await fetch(current, {method:"HEAD",redirect:"manual",signal:AbortSignal.timeout(4500),headers:{"user-agent":"ToolNest-Link-Audit/1.0","accept":"*/*"}});
+    if ([301,302,303,307,308].includes(response.status)) {
+      const location=response.headers.get("location"); await response.body?.cancel();
+      if(!location || attempt===4) return {url:input,status:response.status,finalUrl:current.toString(),redirects,state:"unknown",error:"Redirect limit or missing destination"};
+      current=await validatePublicUrl(new URL(location,current).toString()); redirects++; continue;
+    }
+    if(response.status===405 || response.status===501) {
+      await response.body?.cancel();
+      response=await fetch(current,{method:"GET",redirect:"manual",signal:AbortSignal.timeout(4500),headers:{"user-agent":"ToolNest-Link-Audit/1.0","accept":"*/*","range":"bytes=0-0"}});
+      if([301,302,303,307,308].includes(response.status)) {
+        const location=response.headers.get("location"); await response.body?.cancel();
+        if(!location || attempt===4) return {url:input,status:response.status,finalUrl:current.toString(),redirects,state:"unknown",error:"Redirect limit or missing destination"};
+        current=await validatePublicUrl(new URL(location,current).toString()); redirects++; continue;
+      }
+    }
+    const status=response.status; await response.body?.cancel();
+    if(status>=200&&status<300) return {url:input,status,finalUrl:current.toString(),redirects,state:redirects?"redirect":"ok"};
+    if(status>=400) return {url:input,status,finalUrl:current.toString(),redirects,state:status===401||status===403||status===429?"blocked":"broken",error:"HTTP "+status};
+    return {url:input,status,finalUrl:current.toString(),redirects,state:"unknown"};
+  }
+  return {url:input,status:null,finalUrl:current.toString(),redirects,state:"unknown"};
+}
+async function auditLinks(urls: string[]): Promise<LinkCheck[]> {
+  const results: LinkCheck[]=[]; let next=0;
+  const workers=Array.from({length:Math.min(8,urls.length)},async()=>{
+    while(next<urls.length){const index=next++;const target=urls[index];
+      try{results[index]=await checkPublicLink(target)}catch(error){results[index]={url:target,status:null,finalUrl:target,redirects:0,state:"unknown",error:error instanceof Error?error.message:"Request failed"}}
+    }
+  });
+  await Promise.all(workers); return results;
+}
+
+async function analyze(html: string, url: URL, headers: Headers, robotsText: string, sitemapText: string, responseTimeMs: number) {
   const lower = html.toLowerCase();
   const allSources = lower + "\n" + [...headers.entries()].map(([k,v])=>k+":"+v).join("\n");
   const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map(m=>m[0]);
@@ -240,6 +278,8 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       };
     } catch { return null; }
   }).filter((item): item is {url:string;type:string;anchor:string;rel:string} => !!item);
+  const linkAudit = await auditLinks(unique(linkRecords.map(item=>item.url)).slice(0,30));
+  const linkAuditSummary = {checked:linkAudit.length,ok:linkAudit.filter(item=>item.state==="ok").length,redirects:linkAudit.filter(item=>item.state==="redirect").length,broken:linkAudit.filter(item=>item.state==="broken").length,blocked:linkAudit.filter(item=>item.state==="blocked").length,unknown:linkAudit.filter(item=>item.state==="unknown").length,results:linkAudit};
   const linkAnalysis = {
     total: linkRecords.length,
     internal: linkRecords.filter(x => x.type === "internal").length,
@@ -294,7 +334,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
     return [...groups.entries()].filter(([,urls]) => urls.length > 1).map(([value,urls]) => ({value,urls}));
   };
   const duplicateMetadata = {scannedPages:pages.filter(page=>page.status>=200&&page.status<400).length,duplicateTitles:duplicateGroups("title"),duplicateDescriptions:duplicateGroups("description")};
-  return {duplicateMetadata,linkAnalysis,keywordAnalysis,pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
+  return {duplicateMetadata,linkAnalysis,linkAudit:linkAuditSummary,performance:{responseTimeMs,htmlSizeBytes:new TextEncoder().encode(html).length,declaredSizeBytes:Number(headers.get("content-length")||0)||null},keywordAnalysis,pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
 }
 
 export async function POST(request: NextRequest) {
@@ -312,7 +352,7 @@ export async function POST(request: NextRequest) {
       safeFetch(origin+"/robots.txt",40_000,true,4000).then(r=>r.text).catch(()=> ""),
       safeFetch(origin+"/sitemap.xml",80_000,true,4000).then(r=>r.text).catch(()=> "")
     ]);
-    const report = await analyze(page.text,page.url,page.response.headers,robots,sitemap);
+    const report = await analyze(page.text,page.url,page.response.headers,robots,sitemap,page.elapsedMs);
     cache.set(initial.toString(),{at:Date.now(),data:report});
     if(cache.size>100) cache.delete(cache.keys().next().value as string);
     return NextResponse.json(report,{headers:{"Cache-Control":"no-store","X-ToolNest-Cache":"MISS"}});
