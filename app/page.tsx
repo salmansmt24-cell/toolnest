@@ -11,7 +11,7 @@ const guides=[
  {title:"AI Tools for Small Businesses",desc:"Explore practical AI workflows for marketing and operations.",href:"/ai-tools/ai-tools-for-small-business",label:"BUSINESS"},
  {title:"AI SEO Tools Guide",desc:"Understand keyword research and content optimisation software.",href:"/ai-tools/ai-seo-tools",label:"SEO GUIDE"}
 ];
-const seoTools=["meta-tag-preview","robots-txt-generator","schema-markup-generator"].map(slug=>tools.find(t=>t.slug===slug)).filter(Boolean);
+const seoTools=["meta-tag-preview","robots-txt-generator","schema-markup-generator"].map(slug=>tools.find(t=>t.slug===slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
 export default function Home(){
  const popular=softwareListings.slice(0,5);
  return <main>
