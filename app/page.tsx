@@ -52,7 +52,7 @@ export default function Home(){
      <h1>Discover the Best<br/><span>AI Tools</span> &amp; Software</h1>
      <p>Find, compare and explore the most powerful tools for productivity,<br className="hidden lg:block"/> creativity and business growth – all in one place.</p>
      <form action="/software" method="get" className="tn-search"><Search size={18}/><input name="q" aria-label="Search tools and software" placeholder="Search for tools... (e.g. ChatGPT, SEO, Canva)"/><button>Search</button></form>
-     <div className="tn-popular"><b>Popular:</b>{["ChatGPT","Canva","Grammarly","Notion","Hostinger"].map(name=><Link key={name} href={name==="Hostinger"?"/hosting":" /software/"+name.toLowerCase()}>{name}</Link>)}</div>
+     <div className="tn-popular"><b>Popular:</b>{["ChatGPT","Canva","Grammarly","Notion","Hostinger"].map(name=><Link key={name} href={name==="Hostinger"?"/hosting":"/software/"+name.toLowerCase()}>{name}</Link>)}</div>
     </div>
     <div className="tn-hero-art" aria-label="ToolNest laptop illustration surrounded by popular software logos">
      <div className="tn-orb tn-orb-one"/><div className="tn-orb tn-orb-two"/>
