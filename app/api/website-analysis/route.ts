@@ -163,7 +163,15 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
   const robotsMeta = metaValue("robots");
   const ogTitle = metaValue("og:title","property");
   const ogImage = metaValue("og:image","property");
-  const jsonLd = [...html.matchAll(/<script\b[^>]*type\s*=\s*(['"])application\/ld\+json\1[^>]*>/gi)].length;
+  const jsonLdBlocks = [...html.matchAll(/<script\b[^>]*type\s*=\s*(['"])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script>/gi)].map(match=>match[2]);
+  const jsonLd = jsonLdBlocks.length;
+  const schemaTypes = unique(jsonLdBlocks.flatMap(block=>[...block.matchAll(/"@type"\s*:\s*"([^"]+)"/g)].map(match=>match[1])));
+  const ogDescription = metaValue("og:description","property");
+  const ogUrl = metaValue("og:url","property");
+  const ogType = metaValue("og:type","property");
+  const twitterCard = metaValue("twitter:card");
+  const twitterTitle = metaValue("twitter:title");
+  const twitterImage = metaValue("twitter:image");
   const missingAlt = images.filter(img=>!attr(img,"alt")).length;
   const titleLength = title.length, descLength = description.length;
   const wpPlugins = unique([...html.matchAll(/(?:https?:)?\/\/[^"'\s<>]+?\/wp-content\/plugins\/([^\/?'"\s]+)|\/wp-content\/plugins\/([^\/?'"\s]+)/gi)].map(m=>m[1]||m[2]).map(s=>s.replace(/[-_]/g," ")));
@@ -285,6 +293,9 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
     internal: linkRecords.filter(x => x.type === "internal").length,
     external: linkRecords.filter(x => x.type === "external").length,
     nofollow: linkRecords.filter(x => /\b(nofollow|sponsored|ugc)\b/i.test(x.rel)).length,
+    emptyAnchors: linkRecords.filter(x => x.anchor === "(empty anchor)").length,
+    uniqueInternal: unique(linkRecords.filter(x=>x.type==="internal").map(x=>x.url)).length,
+    uniqueExternal: unique(linkRecords.filter(x=>x.type==="external").map(x=>x.url)).length,
     links: linkRecords.slice(0, 100)
   };
   const stopWords = new Set("about after again all also and any are because been before being but can could did do does doing for from had has have he her here how i if in into is it its may more most not of on or our out over she should so than that the their them then there these they this those through to too was we were what when where which who will with you your".split(" "));
@@ -333,8 +344,10 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
     }
     return [...groups.entries()].filter(([,urls]) => urls.length > 1).map(([value,urls]) => ({value,urls}));
   };
-  const duplicateMetadata = {scannedPages:pages.filter(page=>page.status>=200&&page.status<400).length,duplicateTitles:duplicateGroups("title"),duplicateDescriptions:duplicateGroups("description")};
-  return {duplicateMetadata,linkAnalysis,linkAudit:linkAuditSummary,performance:{responseTimeMs,htmlSizeBytes:new TextEncoder().encode(html).length,declaredSizeBytes:Number(headers.get("content-length")||0)||null},keywordAnalysis,pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
+  const successfulPages = pages.filter(page=>page.status>=200&&page.status<400);
+  const duplicateMetadata = {scannedPages:successfulPages.length,duplicateTitles:duplicateGroups("title"),duplicateDescriptions:duplicateGroups("description")};
+  const pageQuality = {scanned:successfulPages.length,missingTitle:successfulPages.filter(page=>!page.title.trim()).length,missingDescription:successfulPages.filter(page=>!page.description.trim()).length,missingH1:successfulPages.filter(page=>page.h1.length===0).length,multipleH1:successfulPages.filter(page=>page.h1.length>1).length,missingCanonical:successfulPages.filter(page=>!page.canonical?.trim()).length,noindex:successfulPages.filter(page=>/\bnoindex\b/i.test(page.robots||"")).length,thinContent:successfulPages.filter(page=>(page.wordCount||0)<300).length,sitemapPagesNotLinkedFromHomepage:unique(sitemapPages.map(candidate=>{try{return new URL(candidate,url).toString()}catch{return ""}}).filter(Boolean)).filter(pageUrl=>!linkRecords.some(link=>link.type==="internal"&&link.url===pageUrl)&&pageUrl!==url.toString()).slice(0,100)};
+  return {pageQuality,socialMetadata:{openGraph:{title:ogTitle,description:ogDescription,url:ogUrl,type:ogType,image:ogImage},twitter:{card:twitterCard,title:twitterTitle,image:twitterImage},structuredDataTypes:schemaTypes},duplicateMetadata,linkAnalysis,linkAudit:linkAuditSummary,performance:{responseTimeMs,htmlSizeBytes:new TextEncoder().encode(html).length,declaredSizeBytes:Number(headers.get("content-length")||0)||null},keywordAnalysis,pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
 }
 
 export async function POST(request: NextRequest) {
