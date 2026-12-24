@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
 import { useState } from "react";
 import { Menu, X, Search, ChevronDown, Send, House, Sparkles } from "lucide-react";
 
