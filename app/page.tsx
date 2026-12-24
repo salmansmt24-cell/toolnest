@@ -1,62 +1,67 @@
 import Link from "next/link";
-import { ArrowRight, Check, Sparkles, ShieldCheck, Zap, Image as ImageIcon, FileText, Code2, Search as SearchIcon, Globe2, WandSparkles } from "lucide-react";
-import SearchTools from "@/components/SearchTools";
+import { ArrowRight, Search, Sparkles, Bot, Palette, PenLine, BookOpen, SearchCheck, Code2, BriefcaseBusiness, LayoutGrid, Scale, WandSparkles, ShieldCheck } from "lucide-react";
 import { categories, tools } from "@/lib/tools";
+import { softwareListings } from "@/lib/software";
 
-const categoryIcons = [ImageIcon, FileText, Globe2, Code2, SearchIcon];
-const featured = ["image-compressor", "merge-pdf", "qr-code-generator", "word-counter"].map((slug) => tools.find((tool) => tool.slug === slug)).filter(Boolean);
+const categoryIcons=[Sparkles,SearchCheck,Globe2Icon,PenLine,Bot];
+function Globe2Icon(){return <SearchCheck size={22}/>;}
+const categoryTones=["bg-violet-50 text-violet-700","bg-emerald-50 text-emerald-700","bg-sky-50 text-sky-700","bg-pink-50 text-pink-700","bg-amber-50 text-amber-700"];
+const guides=[
+ {title:"AI Writing Tools: How to Choose",desc:"Compare assistants for drafting, editing and everyday writing.",href:"/ai-tools/ai-writing-tools",label:"AI WRITING"},
+ {title:"AI Tools for Small Businesses",desc:"Explore practical AI workflows for marketing and operations.",href:"/ai-tools/ai-tools-for-small-business",label:"BUSINESS"},
+ {title:"AI SEO Tools Guide",desc:"Understand keyword research and content optimisation software.",href:"/ai-tools/ai-seo-tools",label:"SEO GUIDE"}
+];
+const seoTools=["meta-tag-preview","robots-txt-generator","schema-markup-generator"].map(slug=>tools.find(t=>t.slug===slug)).filter(Boolean);
+export default function Home(){
+ const popular=softwareListings.slice(0,5);
+ return <main>
+  <section className="site-gradient relative overflow-hidden">
+   <div className="site-shell grid min-h-[360px] items-center gap-8 py-9 md:grid-cols-[1.05fr_.95fr] md:py-12">
+    <div className="relative z-10">
+     <span className="site-pill inline-flex items-center gap-1.5 border border-violet-200"><Sparkles size={13}/> Your Ultimate Toolkit</span>
+     <h1 className="mt-4 max-w-2xl text-[clamp(36px,5vw,58px)] font-black leading-[1.02] tracking-[-.055em] text-slate-950">Discover the Best <span className="block text-violet-700">AI Tools & Software</span></h1>
+     <p className="mt-4 max-w-xl text-[15px] leading-6 text-slate-700">Find, compare and explore useful tools for productivity, creativity and business growth — all in one place.</p>
+     <Link href="/tools" className="mt-5 flex max-w-[560px] items-center gap-3 rounded-xl border border-violet-100 bg-white px-4 py-3 text-sm text-slate-500 shadow-sm hover:border-violet-300"><Search size={18}/><span className="flex-1">Search for tools... (e.g. ChatGPT, SEO, Canva)</span><span className="rounded-lg bg-violet-700 px-4 py-2 font-bold text-white">Search</span></Link>
+     <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]"><strong className="mr-1 text-slate-700">Popular:</strong>{["ChatGPT","Canva","Grammarly","Notion","Hostinger"].map(x=><Link key={x} href={x==="Hostinger"?"/hosting":"/software"} className="rounded-full bg-white/80 px-3 py-1.5 font-semibold text-slate-700 hover:bg-violet-100">{x}</Link>)}</div>
+    </div>
+    <div className="relative mx-auto flex min-h-[260px] w-full max-w-[500px] items-center justify-center">
+     <div className="absolute inset-4 rounded-full bg-violet-300/30 blur-3xl"/>
+     <div className="relative w-[86%] rounded-[28px] border border-white bg-white/75 p-5 shadow-[0_25px_60px_-25px_#5426c866] backdrop-blur">
+      <div className="mb-4 flex items-center justify-between"><span className="text-xs font-extrabold tracking-widest text-violet-700">TOOLNEST WORKSPACE</span><span className="rounded-full bg-violet-100 p-2 text-violet-700"><Sparkles size={18}/></span></div>
+      <div className="rounded-2xl bg-gradient-to-br from-violet-700 via-indigo-700 to-blue-600 p-7 text-center text-white shadow-lg"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white/15"><WandSparkles size={34}/></div><p className="mt-3 text-3xl font-black tracking-tight">ToolNest</p><p className="mt-1 text-xs text-violet-100">Discover • Compare • Grow</p></div>
+      <div className="mt-4 grid grid-cols-4 gap-2">{[Bot,Palette,PenLine,LayoutGrid].map((Icon,i)=><div key={i} className="grid aspect-square place-items-center rounded-xl bg-white text-violet-700 shadow-sm"><Icon size={22}/></div>)}</div>
+     </div>
+     <span className="absolute left-0 top-6 rounded-2xl bg-white p-3 text-emerald-600 shadow-lg"><Bot size={28}/></span><span className="absolute right-0 top-9 rounded-2xl bg-white p-3 text-blue-600 shadow-lg"><Palette size={27}/></span><span className="absolute bottom-4 left-4 rounded-2xl bg-white p-3 text-amber-600 shadow-lg"><BriefcaseBusiness size={25}/></span><span className="absolute bottom-0 right-5 rounded-2xl bg-white p-3 text-slate-800 shadow-lg"><LayoutGrid size={25}/></span>
+    </div>
+   </div>
+  </section>
 
-export default function Home() {
-  return (
-    <main>
-      <section className="relative isolate overflow-hidden bg-[#f7f8f4] dark:bg-[#0c1724]">
-        <div className="absolute inset-0 -z-10 opacity-70" style={{backgroundImage:"radial-gradient(#c8d4c8 1px, transparent 1px)",backgroundSize:"24px 24px"}} />
-        <div className="absolute -right-32 -top-32 -z-10 h-[34rem] w-[34rem] rounded-full bg-[#d9e9dc] blur-3xl dark:bg-emerald-950/40" />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-16 md:grid-cols-[1.05fr_.95fr] md:pb-28 md:pt-24">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-900/10 bg-white/80 px-4 py-2 text-xs font-bold tracking-wide text-emerald-800 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-emerald-200"><Sparkles size={14}/> YOUR EVERYDAY DIGITAL TOOLKIT</div>
-            <h1 className="mt-7 max-w-2xl text-5xl font-black leading-[1.04] tracking-[-.055em] text-[#152c27] dark:text-white sm:text-6xl lg:text-7xl">Small tasks.<br/><span className="text-[#31835e] dark:text-emerald-300">Done beautifully.</span></h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 dark:text-slate-300 md:text-lg">A thoughtful collection of free tools for images, PDFs, text and everyday work. No clutter, no complicated setup—just get it done.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/tools" className="inline-flex items-center gap-2 rounded-xl bg-[#1d5b43] px-6 py-3.5 font-bold text-white shadow-lg shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:bg-[#174a36]">Explore all tools <ArrowRight size={18}/></Link>
-              <Link href="/categories" className="inline-flex items-center gap-2 rounded-xl border border-[#d7e0d7] bg-white/80 px-6 py-3.5 font-bold text-[#24483a] transition hover:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">Browse categories</Link>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-600 dark:text-slate-300">
-              <span className="inline-flex items-center gap-2"><Check size={16} className="text-emerald-600"/> Free to use</span>
-              <span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-emerald-600"/> Privacy-conscious</span>
-              <span className="inline-flex items-center gap-2"><Zap size={16} className="text-emerald-600"/> No signup needed</span>
-            </div>
-          </div>
-          <div className="relative mx-auto w-full max-w-xl">
-            <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-emerald-200/70 to-lime-100/40 blur-2xl dark:from-emerald-900/30 dark:to-lime-900/10"/>
-            <div className="relative rounded-[1.8rem] border border-white/80 bg-white/90 p-5 shadow-[0_28px_90px_-35px_rgba(20,58,43,.35)] backdrop-blur dark:border-slate-700 dark:bg-[#142437] sm:p-7">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-700"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-700 dark:text-emerald-300">ToolNest workspace</p><h2 className="mt-1 text-xl font-extrabold text-[#1c3029] dark:text-white">What are we doing today?</h2></div><span className="rounded-xl bg-emerald-50 p-3 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"><WandSparkles size={22}/></span></div>
-              <div className="mt-5 flex flex-col gap-1">
-                {[{name:"Image Compressor",desc:"Make images lighter",icon:ImageIcon,slug:"image-compressor",tone:"bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300"},{name:"Merge PDF",desc:"Combine documents",icon:FileText,slug:"merge-pdf",tone:"bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"},{name:"QR Code Generator",desc:"Create a QR in seconds",icon:Globe2,slug:"qr-code-generator",tone:"bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300"},{name:"Word Counter",desc:"Count words instantly",icon:Code2,slug:"word-counter",tone:"bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300"}].map(item=>{const Icon=item.icon;return <Link key={item.slug} href={"/tools/"+item.slug} className="group flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-emerald-50 dark:hover:bg-emerald-950/30"><span className={"inline-flex shrink-0 rounded-xl p-2.5 "+item.tone}><Icon size={18}/></span><span className="min-w-0"><h3 className="font-bold text-slate-800 group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">{item.name}</h3><p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">{item.desc}</p></span><ArrowRight size={16} className="ml-auto shrink-0 text-slate-400 group-hover:text-emerald-700"/></Link>})}
-              </div>
-              <Link href="/tools" className="mt-4 flex items-center justify-between rounded-xl bg-[#f3f7f2] px-4 py-3 text-sm font-bold text-[#285840] transition hover:bg-[#e8f1e8] dark:bg-slate-800 dark:text-emerald-200"><span>Explore {tools.length} useful tools</span><ArrowRight size={17}/></Link>
-            </div>
-            <div className="absolute -bottom-5 -left-5 hidden items-center gap-3 rounded-2xl border border-white bg-white px-4 py-3 shadow-xl dark:border-slate-700 dark:bg-slate-800 sm:flex"><span className="rounded-full bg-emerald-100 p-2 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><ShieldCheck size={18}/></span><div><p className="text-xs font-bold text-slate-800 dark:text-white">Simple by design</p><p className="text-[11px] text-slate-500">Less friction, more focus</p></div></div>
-          </div>
-        </div>
-      </section>
+  <section className="site-shell site-section">
+   <div className="site-section-heading"><div><h2>▦ Browse by Category</h2><p>Explore tools across different categories</p></div><Link href="/categories">View All Categories →</Link></div>
+   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{categories.map((c,i)=>{const Icon=categoryIcons[i]||WandSparkles;return <Link key={c.slug} href={"/category/"+c.slug} className={"site-card flex min-h-[105px] flex-col items-center justify-center gap-2 p-4 text-center "+categoryTones[i%categoryTones.length]}><Icon size={25}/><span className="text-xs font-extrabold text-slate-900">{c.name}</span><span className="text-[10px] text-slate-500">{tools.filter(t=>t.category===c.slug).length} tools</span></Link>})}</div>
+  </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-16 md:py-20">
-        <div className="mx-auto mb-9 max-w-2xl text-center"><p className="text-xs font-extrabold uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300">Find your tool</p><h2 className="mt-3 text-3xl font-black tracking-tight text-slate-900 dark:text-white md:text-4xl">What would you like to get done?</h2><p className="mt-3 text-slate-500 dark:text-slate-400">Search, filter, and launch the right tool in seconds.</p></div>
-        <SearchTools/>
-      </section>
+  <section className="site-shell site-section">
+   <div className="site-section-heading"><div><h2>⭐ Popular Tools & Software</h2><p>Explore well-known products and practical software guides</p></div><Link href="/software">View All Software →</Link></div>
+   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{popular.map((item,i)=><article key={item.slug} className="site-card flex min-h-[190px] flex-col p-4"><div className={"grid h-12 w-12 place-items-center rounded-2xl text-xl font-black "+["bg-emerald-50 text-emerald-700","bg-sky-50 text-sky-700","bg-violet-50 text-violet-700","bg-slate-100 text-slate-800","bg-amber-50 text-amber-700"][i]}>{item.name.slice(0,1)}</div><h3 className="mt-2 font-extrabold text-slate-900">{item.name}</h3><p className="mt-1 flex-1 text-xs leading-5 text-slate-600">{item.summary}</p><div className="mt-3 flex items-center justify-between gap-2"><span className="site-pill">View guide</span><Link href={"/software/"+item.slug} className="text-xs font-extrabold text-violet-700">View Details →</Link></div></article>)}</div>
+  </section>
 
-      <section className="mx-auto max-w-7xl px-5 pb-20">
-        <div className="mb-7 flex items-end justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300">Organised for you</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900 dark:text-white md:text-3xl">Browse by category</h2></div><Link href="/categories" className="text-sm font-bold text-emerald-700 hover:underline dark:text-emerald-300">View all <ArrowRight className="ml-1 inline" size={15}/></Link></div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{categories.map((category,index)=>{const Icon=categoryIcons[index]||WandSparkles;return <Link key={category.slug} href={"/category/"+category.slug} className="group rounded-2xl border border-slate-200/80 bg-white p-5 transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-950/5 dark:border-slate-700 dark:bg-[#142033]"><span className="inline-flex rounded-xl bg-[#edf5ee] p-3 text-[#28704d] dark:bg-emerald-950/50 dark:text-emerald-300"><Icon size={22}/></span><h3 className="mt-4 font-extrabold text-slate-900 group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">{category.name}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-slate-500 dark:text-slate-400">{category.description}</p><p className="mt-4 text-xs font-bold text-emerald-700 dark:text-emerald-300">{tools.filter(tool=>tool.category===category.slug).length} tools <span className="transition group-hover:translate-x-1 inline-block">→</span></p></Link>})}</div>
-      </section>
-      <section className="mx-auto max-w-7xl px-5 pb-20"><div className="overflow-hidden rounded-[2rem] bg-[#173f31] px-7 py-10 text-white md:flex md:items-center md:justify-between md:px-12 md:py-12"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-emerald-200">Make room for better work</p><h2 className="mt-3 text-2xl font-black md:text-3xl">Your next task starts here.</h2><p className="mt-3 max-w-xl text-sm leading-7 text-emerald-100/80">Useful tools, clear workflows, and a calmer way to get everyday things done.</p></div><Link href="/tools" className="mt-7 inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#173f31] transition hover:-translate-y-0.5 hover:bg-emerald-50 md:mt-0">Start exploring <ArrowRight size={17}/></Link></div></section>
-      <section className="mx-auto max-w-7xl px-5 pb-16">
-        <div className="rounded-[2rem] border border-emerald-100 bg-[#f1f7f1] p-7 dark:border-slate-700 dark:bg-[#142033] md:flex md:items-center md:justify-between md:gap-8 md:p-10">
-          <div><p className="text-xs font-extrabold uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300">Explore beyond free utilities</p><h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900 dark:text-white md:text-3xl">Discover AI & software tools.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">Browse software for writing, research, design, productivity and marketing. Compare use cases and limitations before choosing.</p></div>
-          <Link href="/software" className="mt-6 inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#1d5b43] px-5 py-3 font-bold text-white transition hover:bg-[#174a36] md:mt-0">Explore software directory <ArrowRight size={17}/></Link>
-        </div>
-      </section>
-    </main>
-  );
+  <section className="site-shell site-section">
+   <Link href="/software/compare?tools=chatgpt,claude" className="site-gradient flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-violet-100 px-6 py-6 shadow-sm md:px-10"><div className="flex items-center gap-4"><span className="grid h-16 w-16 place-items-center rounded-2xl bg-white text-violet-700 shadow-sm"><Scale size={36}/></span><div><h2 className="text-xl font-black text-slate-950">Compare Tools</h2><p className="mt-1 text-sm text-slate-700">See the differences and compare software side by side.</p><span className="mt-3 inline-flex rounded-lg bg-violet-700 px-4 py-2 text-xs font-bold text-white">Start Comparison →</span></div></div><div className="flex items-center gap-2 text-violet-700"><Bot size={31}/><span className="text-lg font-black">VS</span><Sparkles size={31}/><ArrowRight size={24}/></div></Link>
+  </section>
+
+  <section className="site-shell site-section">
+   <div className="site-section-heading"><div><h2>▣ Guides & Resources</h2><p>Helpful guides, tips and tutorials to make informed decisions.</p></div><Link href="/ai-tools">View All Guides →</Link></div>
+   <div className="grid gap-3 md:grid-cols-3">{guides.map((g,i)=><Link key={g.href} href={g.href} className="site-card flex gap-3 p-3"><div className={"grid h-24 w-24 shrink-0 place-items-center rounded-xl "+["bg-emerald-50 text-emerald-700","bg-sky-50 text-sky-700","bg-violet-50 text-violet-700"][i]}>{[Bot,SearchCheck,Palette].map((Icon,j)=>i===j?<Icon key={j} size={38}/>:null)}</div><div className="min-w-0"><span className="text-[9px] font-extrabold tracking-wider text-violet-700">{g.label}</span><h3 className="mt-1 text-sm font-extrabold leading-5 text-slate-900">{g.title}</h3><p className="mt-1 text-[11px] leading-4 text-slate-600">{g.desc}</p><span className="mt-2 inline-flex text-[10px] font-bold text-violet-700">Read more →</span></div></Link>)}</div>
+  </section>
+
+  <section className="site-shell site-section">
+   <div className="site-section-heading"><div><h2>↗ SEO Tools</h2><p>Free utilities to prepare and review website SEO elements.</p></div><Link href="/tools">View All SEO Tools →</Link></div>
+   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{seoTools.map((tool,i)=><Link key={tool.slug} href={"/tools/"+tool.slug} className="site-card flex items-center gap-3 p-3"><span className={"grid h-10 w-10 shrink-0 place-items-center rounded-xl "+categoryTones[(i+1)%categoryTones.length]}><SearchCheck size={20}/></span><span className="text-xs font-bold leading-4 text-slate-800">{tool.name}</span></Link>)}</div>
+  </section>
+
+  <section className="site-shell site-section">
+   <div className="site-gradient flex flex-wrap items-center justify-between gap-5 rounded-2xl px-6 py-7 md:px-9"><div className="flex items-center gap-4"><span className="grid h-12 w-12 place-items-center rounded-xl bg-white text-violet-700"><ShieldCheck size={27}/></span><div><h2 className="text-lg font-black text-slate-950">Clear information. Practical choices.</h2><p className="mt-1 text-sm text-slate-700">We aim to explain features, limitations and pricing checks without unsupported claims.</p></div></div><Link href="/about" className="rounded-lg bg-violet-700 px-4 py-2.5 text-xs font-bold text-white">About ToolNest →</Link></div>
+  </section>
+ </main>;
 }
