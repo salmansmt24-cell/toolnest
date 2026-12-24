@@ -24,7 +24,7 @@ export default function Header(){
       <Link href={item.href} className="flex items-center gap-1 rounded-lg px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-violet-50 hover:text-violet-800">{item.name}<ChevronDown size={12}/></Link>
       <div className="invisible absolute left-0 top-full z-50 mt-1 min-w-48 rounded-xl border border-violet-100 bg-white p-2 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100">{item.children.map(([label,href])=><Link key={href} href={href} className="block rounded-lg px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-violet-50 hover:text-violet-800">{label}</Link>)}</div>
      </div>)}
-    <Link href="/blog" className="rounded-lg px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-violet-50">Blog</Link>
+    <Link href="/ai-tools" className="rounded-lg px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-violet-50">Blog</Link>
     <Link href="/about" className="rounded-lg px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-violet-50">About</Link>
     <Link href="/contact" className="rounded-lg px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-violet-50">Contact</Link>
    </nav>
