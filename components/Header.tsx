@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Menu, X, Wrench, Search, ArrowUpRight } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
-const links = [["All Tools", "/tools"], ["Categories", "/categories"], ["About", "/about"], ["Contact", "/contact"]];
+const links = [["All Tools", "/tools"], ["Software", "/software"], ["Categories", "/categories"], ["AI Guides", "/ai-tools"], ["Hosting", "/hosting"], ["About", "/about"], ["Contact", "/contact"]];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
