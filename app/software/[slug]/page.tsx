@@ -45,7 +45,6 @@ export default async function SoftwareDetailPage({ params }: Props) {
         applicationSubCategory: item.category,
         operatingSystem: "Web browser",
         url: item.website,
-        isAccessibleForFree: true,
       },
       {
         "@type": "BreadcrumbList",
