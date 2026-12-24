@@ -66,7 +66,7 @@ export default function SoftwareDirectory() {
             <p className="mt-4 text-sm"><strong className="text-slate-900 dark:text-white">Best for:</strong> <span className="text-slate-600 dark:text-slate-300">{item.bestFor}</span></p>
             <ul className="mt-4 flex-1 space-y-2 text-sm text-slate-600 dark:text-slate-300">{item.strengths.slice(0, 3).map((point) => <li key={point} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-emerald-600"/>{point}</li>)}</ul>
             <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-700">
-              <a href={item.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-bold text-emerald-700 hover:underline dark:text-emerald-300">Official website <ArrowUpRight size={15}/></a>
+              <div className="flex flex-wrap items-center gap-3"><Link href={`/software/${item.slug}`} className="text-sm font-bold text-slate-700 hover:text-emerald-700 hover:underline dark:text-slate-200">Overview</Link><a href={item.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-bold text-emerald-700 hover:underline dark:text-emerald-300">Official website <ArrowUpRight size={15}/></a></div>
               <button onClick={() => toggle(item.slug)} className={isSelected ? "text-xs font-bold text-emerald-700 dark:text-emerald-300" : "text-xs font-bold text-slate-500 hover:text-emerald-700"}>{isSelected ? "Selected" : "Add to compare"}</button>
             </div>
           </article>;
