@@ -7,7 +7,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/software" },
 };
 
-type Props = { searchParams: Promise<{ q?: string }> };\n\nexport default async function SoftwarePage({ searchParams }: Props) {\n  const params = await searchParams;
+type Props = { searchParams: Promise<{ q?: string }> };
+
+export default async function SoftwarePage({ searchParams }: Props) {
+  const params = await searchParams;
   return <main className="min-h-screen">
     <section className="site-gradient px-5 py-14 dark:bg-[#101e2d] md:py-20">
       <div className="mx-auto max-w-7xl">
