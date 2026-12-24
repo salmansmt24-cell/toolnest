@@ -6,39 +6,6 @@ import { Search, Globe2, ShieldCheck, Gauge, Code2, Megaphone, Server, Copy, Dow
 type Finding = { name: string; status: "detected" | "possible" | "not-detected" | "good" | "warning"; detail: string; evidence?: string };
 type Section = { title: string; items: Finding[] };
 
-type BacklinkRow = { sourceUrl:string; referringDomain:string; targetUrl:string; anchorText:string; linkType:string; count:string };
-function parseCsv(text:string): string[][] {
-  const rows:string[][]=[]; let row:string[]=[]; let cell=""; let quoted=false;
-  for(let i=0;i<text.length;i++){
-    const ch=text[i];
-    if(ch==='"' && quoted && text[i+1]==='"'){cell+='"';i++;}
-    else if(ch==='"'){quoted=!quoted;}
-    else if(ch==="," && !quoted){row.push(cell);cell="";}
-    else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell="";}
-    else cell+=ch;
-  }
-  row.push(cell);if(row.some(v=>v.trim()))rows.push(row);
-  return rows;
-}
-function parseBacklinkCsv(text:string): BacklinkRow[] {
-  const rows=parseCsv(text.replace(/^\uFEFF/,""));
-  if(rows.length<2) throw new Error("CSV file has no data rows.");
-  const headers=rows[0].map(v=>v.trim().toLowerCase().replace(/[._-]+/g," ").replace(/\s+/g," "));
-  const find=(names:string[])=>headers.findIndex(h=>names.includes(h));
-  const source=find(["source url","referring page","linking page","source page","backlink url","page url","url"]);
-  const domain=find(["referring domain","linking site","source domain","domain","website"]);
-  const target=find(["target url","target page","linked page","destination url","target"]);
-  const anchor=find(["anchor text","linking text","anchor"]);
-  const rel=find(["link type","rel","link attribute","follow status"]);
-  const count=find(["linking pages","linking domains","backlinks","links","count"]);
-  if([source,domain,target,anchor].every(i=>i<0)) throw new Error("Could not identify backlink columns. Use columns such as Linking site, Target URL, Linking text, Source URL, Anchor text or Link type.");
-  return rows.slice(1).filter(r=>r.some(v=>v.trim())).map(r=>{
-    const sourceUrl=source>=0?(r[source]||"").trim():"";
-    const referringDomain=domain>=0?(r[domain]||"").trim():(()=>{try{return sourceUrl?new URL(sourceUrl).hostname:""}catch{return ""}})();
-    return {sourceUrl,referringDomain,targetUrl:target>=0?(r[target]||"").trim():"",anchorText:anchor>=0?(r[anchor]||"").trim():"",linkType:rel>=0?(r[rel]||"").trim():"Not provided",count:count>=0?(r[count]||"").trim():""};
-  }).slice(0,5000);
-}
-
 type Report = {
   scanMode?: "full" | "limited"; linkAnalysis?: {total:number;internal:number;external:number;nofollow:number;emptyAnchors?:number;uniqueInternal?:number;uniqueExternal?:number;links:{url:string;type:string;anchor:string;rel:string}[]}; pageQuality?: {scanned:number;missingTitle:number;missingDescription:number;missingH1:number;multipleH1:number;missingCanonical:number;noindex:number;thinContent:number;sitemapPagesNotLinkedFromHomepage:string[]}; socialMetadata?: {openGraph:{title:string;description:string;url:string;type:string;image:string};twitter:{card:string;title:string;image:string};structuredDataTypes:string[]}; linkAudit?: {checked:number;ok:number;redirects:number;broken:number;blocked:number;unknown:number;results:{url:string;status:number|null;finalUrl:string;redirects:number;state:"ok"|"redirect"|"broken"|"blocked"|"unknown";error?:string}[]}; performance?: {responseTimeMs:number;htmlSizeBytes:number;declaredSizeBytes:number|null}; keywordAnalysis?: {wordCount:number;topKeywords:{keyword:string;count:number}[];note:string}; duplicateMetadata?: {scannedPages:number;duplicateTitles:{value:string;urls:string[]}[];duplicateDescriptions:{value:string;urls:string[]}[]}; url: string; checkedAt: string; httpStatus: number; title: string; seoScore: number;
   summary: { cms: string[]; frameworks: string[]; plugins: string[]; theme: string; ads: string[]; tracking: string[]; hosting: string[] };
@@ -94,7 +61,7 @@ function BrandList({value}:{value:string}) {
 
 export default function WebsiteTechAnalyzer() {
   const [url,setUrl]=useState(""); const [report,setReport]=useState<Report|null>(null);
-  const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [copied,setCopied]=useState(false); const [backlinks,setBacklinks]=useState<BacklinkRow[]>([]); const [backlinkFile,setBacklinkFile]=useState(""); const [backlinkError,setBacklinkError]=useState("");
+  const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [copied,setCopied]=useState(false);
   async function analyze(event:FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setReport(null);
     try {
@@ -106,16 +73,6 @@ export default function WebsiteTechAnalyzer() {
     } catch(cause) {
       setError(cause instanceof Error && cause.name==="AbortError" ? "The scan took too long and was stopped. Try again, or scan a lighter public page." : cause instanceof Error ? cause.message : "Unable to analyse this website right now.");
     } finally {setBusy(false);}
-  }
-  async function importBacklinkCsv(file?:File) {
-    if(!file)return;
-    setBacklinkError("");
-    try {
-      if(!/\.csv$/i.test(file.name)) throw new Error("Please choose a CSV export from Google Search Console or another backlink provider.");
-      const parsed=parseBacklinkCsv(await file.text());
-      if(!parsed.length) throw new Error("No backlink rows were found in this CSV.");
-      setBacklinks(parsed); setBacklinkFile(file.name);
-    } catch(cause) {setBacklinkError(cause instanceof Error?cause.message:"Could not read this CSV file.");}
   }
   function saveFile(content:string,type:string,name:string) {
     const blob=new Blob([content],{type}); const href=URL.createObjectURL(blob); const a=document.createElement("a");
@@ -176,12 +133,6 @@ export default function WebsiteTechAnalyzer() {
       </div>
       {report.scanMode==="limited"&&<div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950"><h2 className="font-extrabold">Limited scan — access restricted</h2><p className="mt-2 text-sm leading-6">This website blocked the analyzer's server request. ToolNest will not bypass CAPTCHA or bot protection. Unavailable SEO metrics are left blank rather than guessed.</p></div>}
       {report.linkAnalysis&&<section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"><h2 className="text-lg font-extrabold">Internal & External Link Analysis</h2><div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">{[{label:"Total links",value:report.linkAnalysis.total},{label:"Internal",value:report.linkAnalysis.internal},{label:"Unique internal",value:report.linkAnalysis.uniqueInternal??"—"},{label:"External",value:report.linkAnalysis.external},{label:"Unique external",value:report.linkAnalysis.uniqueExternal??"—"},{label:"Nofollow / sponsored",value:report.linkAnalysis.nofollow},{label:"Empty anchors",value:report.linkAnalysis.emptyAnchors??"—"}].map(x=><div key={x.label} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800"><p className="text-xs text-slate-500">{x.label}</p><p className="mt-1 text-2xl font-black tabular-nums">{x.value}</p></div>)}</div><div className="mt-4 max-h-72 overflow-auto divide-y divide-slate-100 dark:divide-slate-800">{report.linkAnalysis.links.map((l,i)=><div key={l.url+i} className="py-2 text-sm"><span className="mr-2 rounded bg-slate-100 px-2 py-1 text-xs">{l.type}</span><span className="break-all font-semibold">{l.url}</span><p className="mt-1 text-xs text-slate-500">Anchor: {l.anchor} · rel: {l.rel||"follow (not specified)"}</p></div>)}</div></section>}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-extrabold">Backlink Sources — Import Real Data</h2><p className="mt-1 max-w-3xl text-sm text-slate-500">Import a Google Search Console Links CSV or a backlink-provider CSV to view the rows and fields actually supplied. This does not treat outbound links found on the scanned homepage as backlinks.</p></div><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700"><Download size={16}/> Import CSV<input type="file" accept=".csv,text/csv" className="sr-only" onChange={e=>{void importBacklinkCsv(e.target.files?.[0]);e.currentTarget.value="";}}/></label></div>
-        <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><b>Google Search Console:</b> Open Search Console → Links → export the relevant table as CSV. GSC exports may contain only linking domains, linked pages or linking text—not the exact source-page URL or rel attribute. Missing fields will remain “Not provided”.</div>
-        {backlinkError&&<p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{backlinkError}</p>}
-        {backlinks.length>0?<><div className="mt-4 flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{backlinks.length.toLocaleString()} imported rows · {backlinkFile}</p><button type="button" onClick={()=>{setBacklinks([]);setBacklinkFile("");}} className="text-xs font-bold text-red-600 underline">Clear import</button></div><div className="mt-3 max-h-[30rem] overflow-auto rounded-xl border border-slate-200 dark:border-slate-700"><table className="w-full min-w-[850px] text-left text-xs"><thead className="sticky top-0 bg-slate-100 dark:bg-slate-800"><tr>{["Source page / domain","Target URL","Anchor text","Link type","Rows / count"].map(h=><th key={h} className="p-3 font-bold">{h}</th>)}</tr></thead><tbody>{backlinks.slice(0,500).map((b,i)=><tr key={i} className="border-t border-slate-100 align-top dark:border-slate-800"><td className="max-w-64 break-all p-3">{b.sourceUrl||b.referringDomain||"Not provided"}</td><td className="max-w-64 break-all p-3">{b.targetUrl||"Not provided"}</td><td className="max-w-48 break-words p-3">{b.anchorText||"Not provided"}</td><td className="p-3">{b.linkType||"Not provided"}</td><td className="p-3 tabular-nums">{b.count||"—"}</td></tr>)}</tbody></table></div>{backlinks.length>500&&<p className="mt-2 text-xs text-slate-500">Showing first 500 rows in the table. Up to 5,000 rows are retained from this import.</p>}</>:<p className="mt-4 text-sm text-slate-500">No backlink data imported yet. Import a CSV to see the actual source rows here.</p>}
-      </section>
       {report.performance&&<section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"><h2 className="font-extrabold">Crawl Performance Diagnostics</h2><p className="mt-1 text-xs text-slate-500">Server-side measurements, not Lighthouse or Core Web Vitals.</p><p className="mt-3 text-sm">Initial response: <b>{report.performance.responseTimeMs} ms</b> · HTML inspected: <b>{(report.performance.htmlSizeBytes/1024).toFixed(1)} KB</b> · Declared size: <b>{report.performance.declaredSizeBytes===null?"Not provided":(report.performance.declaredSizeBytes/1024).toFixed(1)+" KB"}</b></p></section>}
       {report.linkAudit&&<section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"><h2 className="font-extrabold">Broken Links & Redirect Audit</h2><p className="mt-1 text-xs text-slate-500">Up to 12 unique homepage links checked. Some servers block automated checks.</p><div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">{[{label:"Checked",value:report.linkAudit.checked},{label:"Working",value:report.linkAudit.ok},{label:"Redirects",value:report.linkAudit.redirects},{label:"Broken",value:report.linkAudit.broken},{label:"Blocked / unknown",value:report.linkAudit.blocked+report.linkAudit.unknown}].map(x=><div key={x.label} className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800"><p className="text-xs text-slate-500">{x.label}</p><b className="text-xl">{x.value}</b></div>)}</div><div className="mt-3 max-h-72 overflow-auto divide-y divide-slate-100 dark:divide-slate-800">{report.linkAudit.results.map((x,i)=><div key={x.url+i} className="flex flex-wrap justify-between gap-2 py-2 text-sm"><span className="min-w-0 flex-1 break-all">{x.url}{x.finalUrl!==x.url&&<span className="block text-xs text-slate-500">Final: {x.finalUrl}</span>}{x.error&&<span className="block text-xs text-slate-500">{x.error}</span>}</span><b className={x.state==="broken"?"text-red-600":x.state==="redirect"?"text-amber-600":x.state==="ok"?"text-emerald-600":"text-slate-500"}>{x.state.toUpperCase()} · {x.status??"—"}</b></div>)}</div></section>}
       {report.duplicateMetadata&&<section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"><h2 className="text-lg font-extrabold">Duplicate SEO Metadata</h2><p className="mt-1 text-xs text-slate-500">Compared only among {report.duplicateMetadata.scannedPages} successfully scanned pages.</p><div className="mt-4 grid gap-4 md:grid-cols-2">{[{title:"Duplicate page titles",items:report.duplicateMetadata.duplicateTitles},{title:"Duplicate meta descriptions",items:report.duplicateMetadata.duplicateDescriptions}].map(group=><div key={group.title}><h3 className="font-bold">{group.title} · {group.items.length}</h3>{group.items.length?<div className="mt-2 space-y-3">{group.items.map((item,i)=><div key={i} className="rounded-xl bg-amber-50 p-3 text-sm dark:bg-amber-950/30"><p className="font-semibold">{item.value}</p><ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-300">{item.urls.map(url=><li key={url} className="break-all">{url}</li>)}</ul></div>)}</div>:<p className="mt-2 text-sm text-emerald-700 dark:text-emerald-300">No duplicates detected in the scanned pages.</p>}</div>)}</div></section>}
