@@ -73,3 +73,17 @@ body{font-family:Inter,Arial,sans-serif;letter-spacing:-.012em}
 .site-card{border-radius:14px}
 .site-gradient{background:linear-gradient(112deg,#f0edff 0%,#eaf1ff 52%,#f2eaff 100%)}
 @media(max-width:640px){.site-header .site-shell{padding-inline:16px}}
+
+/* Mockup alignment refinements — shared pages, preserving the legacy analyzer */
+.site-header .site-shell{min-height:70px}
+.site-section{padding-block:32px}
+.site-section-heading{margin-bottom:17px}
+.site-section-heading h2{font-size:clamp(21px,2vw,25px)}
+.category-tile{background:#fff}
+.category-tile:hover{background:#fcfbff}
+.hero-art{isolation:isolate}
+.guide-card{min-height:142px}
+.compare-banner{min-height:150px}
+@media(min-width:1280px){.site-shell{padding-inline:32px}}
+@media(max-width:767px){.hero-art{min-height:270px}.site-section{padding-block:25px}.guide-card{min-height:unset}}
+body:has(main[data-toolnest-legacy="website-tech-analyzer"]) .site-header{min-height:unset}
