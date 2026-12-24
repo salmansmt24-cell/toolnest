@@ -263,7 +263,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       parsed.hash = "";
       return [parsed.toString()];
     } catch { return []; }
-  })).slice(0,12);
+  })).slice(0,31);
   const pages = await Promise.all(discoveredUrls.map(async (pageUrl,index) => {
     const source = index===0?"Current page":sitemapPages.some(candidate=>{try{return new URL(candidate,url).toString()===pageUrl}catch{return false}})?"Sitemap":"Internal link";
     try {
@@ -283,8 +283,10 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body.url !== "string" || body.url.length > 2048) return NextResponse.json({error:"Enter a website URL."},{status:400});
+  let validatedUrl = "";
   try {
     const initial = await validatePublicUrl(body.url.trim());
+    validatedUrl = initial.toString();
     const cached = cache.get(initial.toString());
     if (cached && Date.now()-cached.at < 5*60*1000) return NextResponse.json(cached.data,{headers:{"Cache-Control":"no-store","X-ToolNest-Cache":"HIT"}});
     const page = await safeFetch(initial.toString(),MAX_HTML,false,5000);
@@ -301,7 +303,7 @@ export async function POST(request: NextRequest) {
     const message = error instanceof Error ? error.message : "Unable to inspect this website.";
     if (/HTTP 403|denied the analyzer/i.test(message)) {
       return NextResponse.json({
-        scanMode:"limited", url:initial.toString(), checkedAt:new Date().toISOString(), httpStatus:403,
+        scanMode:"limited", url:validatedUrl || body.url.trim(), checkedAt:new Date().toISOString(), httpStatus:403,
         title:"Access restricted by the target website", seoScore:0,
         summary:{cms:[],frameworks:[],plugins:[],theme:"",ads:[],tracking:[],hosting:[]},
         sections:[{title:"Access & Crawl Diagnostics",items:[
