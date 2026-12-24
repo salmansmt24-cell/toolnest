@@ -16,22 +16,22 @@ export default function Home(){
  const popular=softwareListings.slice(0,5);
  return <main>
   <section className="site-gradient relative overflow-hidden">
-   <div className="site-shell grid min-h-[360px] items-center gap-8 py-9 md:grid-cols-[1.05fr_.95fr] md:py-12">
+   <div className="site-shell grid min-h-[300px] items-center gap-8 py-9 md:grid-cols-[1.05fr_.95fr] md:py-12">
     <div className="relative z-10">
      <span className="site-pill inline-flex items-center gap-1.5 border border-violet-200"><Sparkles size={13}/> Your Ultimate Toolkit</span>
-     <h1 className="mt-4 max-w-2xl text-[clamp(36px,5vw,58px)] font-black leading-[1.02] tracking-[-.055em] text-slate-950">Discover the Best <span className="block text-violet-700">AI Tools & Software</span></h1>
+     <h1 className="mt-4 max-w-2xl text-[clamp(36px,4.7vw,54px)] font-black leading-[1.02] tracking-[-.055em] text-slate-950">Discover the Best <span className="block text-violet-700">AI Tools & Software</span></h1>
      <p className="mt-4 max-w-xl text-[15px] leading-6 text-slate-700">Find, compare and explore useful tools for productivity, creativity and business growth — all in one place.</p>
      <Link href="/tools" className="mt-5 flex max-w-[560px] items-center gap-3 rounded-xl border border-violet-100 bg-white px-4 py-3 text-sm text-slate-500 shadow-sm hover:border-violet-300"><Search size={18}/><span className="flex-1">Search for tools... (e.g. ChatGPT, SEO, Canva)</span><span className="rounded-lg bg-violet-700 px-4 py-2 font-bold text-white">Search</span></Link>
      <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]"><strong className="mr-1 text-slate-700">Popular:</strong>{["ChatGPT","Canva","Grammarly","Notion","Hostinger"].map(x=><Link key={x} href={x==="Hostinger"?"/hosting":"/software"} className="rounded-full bg-white/80 px-3 py-1.5 font-semibold text-slate-700 hover:bg-violet-100">{x}</Link>)}</div>
     </div>
-    <div className="relative mx-auto flex min-h-[260px] w-full max-w-[500px] items-center justify-center">
+    <div className="relative mx-auto flex min-h-[270px] w-full max-w-[500px] items-center justify-center">
      <div className="absolute inset-4 rounded-full bg-violet-300/30 blur-3xl"/>
      <div className="relative w-[86%] rounded-[28px] border border-white bg-white/75 p-5 shadow-[0_25px_60px_-25px_#5426c866] backdrop-blur">
       <div className="mb-4 flex items-center justify-between"><span className="text-xs font-extrabold tracking-widest text-violet-700">TOOLNEST WORKSPACE</span><span className="rounded-full bg-violet-100 p-2 text-violet-700"><Sparkles size={18}/></span></div>
       <div className="rounded-2xl bg-gradient-to-br from-violet-700 via-indigo-700 to-blue-600 p-7 text-center text-white shadow-lg"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white/15"><WandSparkles size={34}/></div><p className="mt-3 text-3xl font-black tracking-tight">ToolNest</p><p className="mt-1 text-xs text-violet-100">Discover • Compare • Grow</p></div>
       <div className="mt-4 grid grid-cols-4 gap-2">{[Bot,Palette,PenLine,LayoutGrid].map((Icon,i)=><div key={i} className="grid aspect-square place-items-center rounded-xl bg-white text-violet-700 shadow-sm"><Icon size={22}/></div>)}</div>
      </div>
-     <span className="absolute left-0 top-6 rounded-2xl bg-white p-3 text-emerald-600 shadow-lg"><Bot size={28}/></span><span className="absolute right-0 top-9 rounded-2xl bg-white p-3 text-blue-600 shadow-lg"><Palette size={27}/></span><span className="absolute bottom-4 left-4 rounded-2xl bg-white p-3 text-amber-600 shadow-lg"><BriefcaseBusiness size={25}/></span><span className="absolute bottom-0 right-5 rounded-2xl bg-white p-3 text-slate-800 shadow-lg"><LayoutGrid size={25}/></span>
+     <span className="absolute left-1 top-2 grid h-14 w-14 place-items-center rounded-2xl bg-white text-emerald-600 shadow-lg"><Bot size={31}/></span><span className="absolute right-1 top-1 grid h-14 w-14 place-items-center rounded-2xl bg-white text-blue-600 shadow-lg"><Palette size={29}/></span><span className="absolute -left-1 bottom-2 grid h-12 w-12 place-items-center rounded-2xl bg-white text-amber-600 shadow-lg"><BriefcaseBusiness size={25}/></span><span className="absolute -right-1 bottom-0 grid h-12 w-12 place-items-center rounded-2xl bg-white text-slate-800 shadow-lg"><LayoutGrid size={25}/></span>
     </div>
    </div>
   </section>
