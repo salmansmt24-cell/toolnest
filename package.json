@@ -32,5 +32,8 @@
     "eslint-config-next": "^15.5.0",
     "@types/pg": "^8.15.5",
     "@types/qrcode": "^1.5.5"
+  },
+  "overrides": {
+    "postcss": "^8.5.35"
   }
 }
