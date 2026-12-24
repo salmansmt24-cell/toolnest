@@ -112,7 +112,7 @@ async function checkPublicLink(input: string): Promise<LinkCheck> {
   let current = await validatePublicUrl(input);
   let redirects = 0;
   for (let attempt=0; attempt<=4; attempt++) {
-    let response = await fetch(current, {method:"HEAD",redirect:"manual",signal:AbortSignal.timeout(4500),headers:{"user-agent":"ToolNest-Link-Audit/1.0","accept":"*/*"}});
+    let response = await fetch(current, {method:"HEAD",redirect:"manual",signal:AbortSignal.timeout(3000),headers:{"user-agent":"ToolNest-Link-Audit/1.0","accept":"*/*"}});
     if ([301,302,303,307,308].includes(response.status)) {
       const location=response.headers.get("location"); await response.body?.cancel();
       if(!location || attempt===4) return {url:input,status:response.status,finalUrl:current.toString(),redirects,state:"unknown",error:"Redirect limit or missing destination"};
@@ -278,7 +278,7 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       };
     } catch { return null; }
   }).filter((item): item is {url:string;type:string;anchor:string;rel:string} => !!item);
-  const linkAudit = await auditLinks(unique(linkRecords.map(item=>item.url)).slice(0,30));
+  const linkAudit = await auditLinks(unique(linkRecords.map(item=>item.url)).slice(0,12));
   const linkAuditSummary = {checked:linkAudit.length,ok:linkAudit.filter(item=>item.state==="ok").length,redirects:linkAudit.filter(item=>item.state==="redirect").length,broken:linkAudit.filter(item=>item.state==="broken").length,blocked:linkAudit.filter(item=>item.state==="blocked").length,unknown:linkAudit.filter(item=>item.state==="unknown").length,results:linkAudit};
   const linkAnalysis = {
     total: linkRecords.length,
