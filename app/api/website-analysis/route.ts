@@ -268,7 +268,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(report,{headers:{"Cache-Control":"no-store","X-ToolNest-Cache":"MISS"}});
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to inspect this website.";
-    const status = /valid full URL|Only HTTP|Private|local network|standard HTTP|public IP|username|password/i.test(message)?400:/too large/i.test(message)?413:/HTTP \d+|did not return an HTML/i.test(message)?422:504;
+    if (/HTTP 403|denied the analyzer/i.test(message)) {
+      return NextResponse.json({
+        scanMode:"limited", url:initial.toString(), checkedAt:new Date().toISOString(), httpStatus:403,
+        title:"Access restricted by the target website", seoScore:0,
+        summary:{cms:[],frameworks:[],plugins:[],theme:"",ads:[],tracking:[],hosting:[]},
+        sections:[{title:"Access & Crawl Diagnostics",items:[
+          {name:"Homepage access",status:"warning",detail:"The website returned HTTP 403 to the analyzer's server-side request."},
+          {name:"Likely cause",status:"possible",detail:"Bot protection, WAF rules, rate limits or datacenter-IP restrictions may block automated requests."},
+          {name:"Safe fallback",status:"possible",detail:"ToolNest does not bypass CAPTCHA or access controls. Try a publicly accessible URL or an authorized data connection."},
+          {name:"SEO / backlinks / rankings",status:"not-detected",detail:"Unavailable because the page could not be fetched. No ranking or backlink numbers are guessed."}
+        ]}],
+        pages:[], robots:{available:false,preview:"Could not be verified because the host blocks the analyzer."},
+        sitemap:{available:false,preview:"Could not be verified because the host blocks the analyzer."},
+        disclaimer:"Limited scan: the target denied automated access. Technologies, links, keywords and ad scripts cannot be verified. Search rankings, backlinks and ad delivery require separate authorized data sources."
+      },{headers:{"Cache-Control":"no-store"}});
+    }
+    const status = /valid website|Only HTTP|Private|local network|standard HTTP|public IP|username|password/i.test(message)?400:/too large/i.test(message)?413:/HTTP \d+|did not return an HTML/i.test(message)?422:504;
     return NextResponse.json({error:message},{status});
   }
 }
