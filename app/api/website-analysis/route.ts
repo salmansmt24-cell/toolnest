@@ -282,7 +282,17 @@ async function analyze(html: string, url: URL, headers: Headers, robotsText: str
       return {url:pageUrl,source,status:0,title:"Could not inspect this page",description:"",h1:[],headings:0,images:0,links:0,error:error instanceof Error?error.message:"Fetch failed"};
     }
   }));
-  return {linkAnalysis,keywordAnalysis,pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
+  const duplicateGroups = (field: "title" | "description") => {
+    const groups = new Map<string, string[]>();
+    for (const page of pages) {
+      const value = page[field].trim().toLowerCase();
+      if (!value || page.status < 200 || page.status >= 400) continue;
+      groups.set(value, [...(groups.get(value) || []), page.url]);
+    }
+    return [...groups.entries()].filter(([,urls]) => urls.length > 1).map(([value,urls]) => ({value,urls}));
+  };
+  const duplicateMetadata = {scannedPages:pages.filter(page=>page.status>=200&&page.status<400).length,duplicateTitles:duplicateGroups("title"),duplicateDescriptions:duplicateGroups("description")};
+  return {duplicateMetadata,linkAnalysis,keywordAnalysis,pages,url:url.toString(),checkedAt:new Date().toISOString(),httpStatus:200,title,seoScore:score,summary:{cms:unique(cms),frameworks:unique(framework),plugins,theme,ads:unique(ads),tracking:unique(tracking),hosting:unique(hosting)},sections,robots:{available:!!robotsText,preview:robotsText.slice(0,1800)},sitemap:{available:/<sitemapindex|<urlset/i.test(sitemapText),preview:sitemapText.slice(0,1000)},disclaimer:"This report passively inspects publicly returned HTML and HTTP headers and fetches up to 31 same-domain URLs discovered from the page and standard sitemap. It does not execute JavaScript like a full browser, crawl every page, inspect private/admin areas, or verify ad delivery, revenue, plugin activation, rankings or vulnerabilities. Results are fingerprints and may be incomplete."};
 }
 
 export async function POST(request: NextRequest) {
