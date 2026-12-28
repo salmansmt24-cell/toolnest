@@ -234,3 +234,57 @@ main:not([data-toolnest-legacy]) [class*="dark:border-emerald"]{border-color:#59
  .tn-home .tn-news-copy>small{font-size:10px}
  .tn-home .tn-newsletter>a{font-size:10px}
 }
+
+
+/* Final spacing pass — homepage layout only; keep legacy analyzer untouched. */
+.tn-home .site-shell{max-width:1240px;padding-inline:30px}
+.tn-home .tn-section{padding-block:30px 34px}
+.tn-home .tn-section-heading{margin-bottom:18px;align-items:center}
+.tn-home .tn-section-heading h2{line-height:1.25}
+.tn-home .tn-section-heading p{line-height:1.55}
+.tn-home .tn-categories{gap:14px}
+.tn-home .tn-category{min-height:116px;padding:14px 10px;gap:9px}
+.tn-home .tn-products{gap:14px}
+.tn-home .tn-product{min-height:222px;padding:17px}
+.tn-home .tn-product h3{margin-top:10px;line-height:1.3}
+.tn-home .tn-product p{line-height:1.55}
+.tn-home .tn-compare-wrap{padding-top:24px;padding-bottom:24px}
+.tn-home .tn-compare{min-height:140px;padding:24px 36px}
+.tn-home .tn-guides{gap:14px}
+.tn-home .tn-guide{min-height:144px;padding:11px;gap:13px}
+.tn-home .tn-guide-art{width:116px;min-width:116px}
+.tn-home .tn-guide-copy{padding-block:3px}
+.tn-home .tn-guide-copy>b{line-height:1.4}
+.tn-home .tn-seo-grid{gap:12px}
+.tn-home .tn-seo-tile{min-height:64px;padding:10px;gap:10px}
+.tn-home .tn-benefits{gap:14px}
+.tn-home .tn-benefits article{min-height:112px;padding:17px}
+.tn-home .tn-newsletter-wrap{padding-top:25px;padding-bottom:32px}
+.tn-home .tn-newsletter{min-height:116px;padding:22px 30px;gap:20px}
+@media(max-width:1000px){
+ .tn-home .site-shell{padding-inline:24px}
+ .tn-home .tn-categories{gap:11px}
+ .tn-home .tn-products{gap:11px}
+ .tn-home .tn-product{padding:14px}
+ .tn-home .tn-seo-grid{gap:9px}
+}
+@media(max-width:700px){
+ .tn-home .site-shell{padding-inline:16px}
+ .tn-home .tn-section{padding-block:24px}
+ .tn-home .tn-section-heading{margin-bottom:14px;align-items:flex-start}
+ .tn-home .tn-categories{gap:10px}
+ .tn-home .tn-category{min-height:104px;padding:11px 8px}
+ .tn-home .tn-products{gap:10px}
+ .tn-home .tn-product{min-height:194px;padding:14px}
+ .tn-home .tn-compare-wrap{padding-block:16px}
+ .tn-home .tn-compare{padding:18px;gap:12px}
+ .tn-home .tn-guides{gap:11px}
+ .tn-home .tn-guide{min-height:116px;padding:9px;gap:10px}
+ .tn-home .tn-guide-art{width:98px;min-width:98px}
+ .tn-home .tn-seo-grid{gap:9px}
+ .tn-home .tn-seo-tile{min-height:58px;padding:8px;gap:8px}
+ .tn-home .tn-benefits{gap:10px}
+ .tn-home .tn-benefits article{min-height:unset;padding:14px}
+ .tn-home .tn-newsletter-wrap{padding-block:18px 24px}
+ .tn-home .tn-newsletter{min-height:104px;padding:16px;gap:12px}
+}
