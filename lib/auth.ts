@@ -3,12 +3,15 @@ import { Pool } from "pg";
 import { APIError } from "better-auth/api";
 
 const connectionString = process.env.DATABASE_URL;
-if (!connectionString) throw new Error("DATABASE_URL is required.");
-
+// Do not throw during Next.js build when preview environments omit database
+// credentials. Actual database-backed requests will fail at runtime until
+// DATABASE_URL is configured for that environment.
 export const pool = new Pool({
-  connectionString,
+  ...(connectionString ? { connectionString } : {}),
   max: 5,
-  ssl: connectionString.includes("localhost") ? undefined : { rejectUnauthorized: true },
+  ssl: connectionString && !connectionString.includes("localhost")
+    ? { rejectUnauthorized: true }
+    : undefined,
 });
 
 const adminEmail = (process.env.ADMIN_EMAIL || "salman.smt24@gmail.com").trim().toLowerCase();
