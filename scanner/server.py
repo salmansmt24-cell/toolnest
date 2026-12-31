@@ -12,7 +12,7 @@ def daemon():
  raise RuntimeError("clamd failed to start")
 def scan(data):
  with socket.create_connection(("127.0.0.1",3310),timeout=30) as s:
-  s.settimeout(180); s.sendall(b"zINSTREAM\\0")
+  s.settimeout(180); s.sendall(b"zINSTREAM\0")
   for i in range(0,len(data),65536):
    part=data[i:i+65536]; s.sendall(len(part).to_bytes(4,"big")+part)
   s.sendall((0).to_bytes(4,"big")); chunks=[]
@@ -20,8 +20,8 @@ def scan(data):
    b=s.recv(4096)
    if not b: break
    chunks.append(b)
-   if b"\\0" in b: break
-  return b"".join(chunks).decode("utf-8","replace").strip("\\0 ")
+   if b"\0" in b: break
+  return b"".join(chunks).decode("utf-8","replace").strip("\0 ")
 class H(http.server.BaseHTTPRequestHandler):
  def common(self):
   self.send_header("Access-Control-Allow-Origin",ALLOW or "null"); self.send_header("Vary","Origin")
