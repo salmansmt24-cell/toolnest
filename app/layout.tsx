@@ -19,7 +19,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <ServiceWorkerRegister />\n\n<Header />
+        <ServiceWorkerRegister />
+        <Header />
         {children}
         <Footer />
       </body>
