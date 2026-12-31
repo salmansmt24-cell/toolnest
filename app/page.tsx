@@ -41,6 +41,13 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-7xl px-5 pt-10">
+        <Link href="/website-inspiration" className="group flex flex-col gap-5 rounded-[1.8rem] border border-emerald-100 bg-[#f1f7f1] p-6 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-950/5 dark:border-slate-700 dark:bg-[#142033] md:flex-row md:items-center md:justify-between md:p-8">
+          <div className="flex items-start gap-4"><span className="rounded-2xl bg-white p-3.5 text-emerald-700 shadow-sm dark:bg-slate-800 dark:text-emerald-300"><Globe2 size={24}/></span><div><p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-700 dark:text-emerald-300">New · For client projects</p><h2 className="mt-2 text-xl font-black tracking-tight text-slate-900 dark:text-white md:text-2xl">Website Reference Finder</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">Enter a website category and discover real websites to use as design and feature references for your clients.</p></div></div>
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#1d5b43] px-5 py-3 font-bold text-white transition group-hover:bg-[#174a36]">Explore references <ArrowRight size={17}/></span>
+        </Link>
+      </section>
+
       <section className="mx-auto max-w-7xl px-5 py-16 md:py-20">
         <div className="mx-auto mb-9 max-w-2xl text-center"><p className="text-xs font-extrabold uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300">Find your tool</p><h2 className="mt-3 text-3xl font-black tracking-tight text-slate-900 dark:text-white md:text-4xl">What would you like to get done?</h2><p className="mt-3 text-slate-500 dark:text-slate-400">Search, filter, and launch the right tool in seconds.</p></div>
         <SearchTools/>
