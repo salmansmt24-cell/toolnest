@@ -19,20 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <ServiceWorkerRegister />
-        <Script
-          id="monetag-in-page-push"
-          src="https://nap5k.com/tag.min.js"
-          data-zone="12517058"
-          strategy="afterInteractive"
-        />
-        <Script
-          id="monetag-vignette-banner"
-          src="https://n6wxm.com/vignette.min.js"
-          data-zone="12517063"
-          strategy="afterInteractive"
-        />
-        <Header />
+        <ServiceWorkerRegister />\n\n<Header />
         {children}
         <Footer />
       </body>
