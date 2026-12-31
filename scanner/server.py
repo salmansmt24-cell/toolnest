@@ -47,6 +47,5 @@ class H(http.server.BaseHTTPRequestHandler):
   except Exception as e: return self.reply(500,{"message":"Scanner service error: "+str(e)})
  def log_message(self,*args): pass
 if __name__=="__main__":
- threading.Thread(target=daemon,daemon=True).start()
- time.sleep(2)
+ daemon()
  http.server.ThreadingHTTPServer((HOST,PORT),H).serve_forever()
