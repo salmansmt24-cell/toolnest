@@ -90,6 +90,14 @@ export default function Home(){
    <SectionHeading icon={Heart} title="Explore ToolNest" description="Discover tools, compare options and learn how to use them." href="/about" link="About ToolNest"/>
    <div className="tn-benefits"><article><span><SearchCheck size={23}/></span><b>Discover useful tools</b><p>Explore software and browser-based utilities for everyday tasks.</p></article><article><span><Scale size={23}/></span><b>Compare your options</b><p>Review practical use cases, strengths and considerations before choosing.</p></article><article><span><BookOpen size={23}/></span><b>Learn with guides</b><p>Find helpful resources to make better use of digital tools.</p></article></div>
   </section>
+
+  <section className="site-shell tn-section tn-file-scan-wrap">
+   <Link href="/file-virus-scanner" className="tn-file-scan-banner">
+    <span className="tn-file-scan-icon"><ShieldCheck size={27}/></span>
+    <span className="tn-file-scan-copy"><b>File Virus Scanner</b><small>Check documents and archives with a ClamAV-powered malware scan.</small></span>
+    <span className="tn-file-scan-cta">Scan a file <ArrowRight size={15}/></span>
+   </Link>
+  </section>
   <section className="site-shell tn-section tn-newsletter-wrap"><div className="tn-newsletter"><span className="tn-news-icon"><Send size={31}/></span><span className="tn-news-copy"><b>Stay Updated with ToolNest</b><small>Get the latest tools, guides and tips straight to your inbox.</small></span><Link href="/blog">Explore Guides <ArrowRight size={14}/></Link><span className="tn-envelope" aria-hidden="true">✉</span></div></section>
  </main>;
 }
