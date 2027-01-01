@@ -7,6 +7,7 @@ import { Menu, X, Search, ChevronDown, Send, House } from "lucide-react";
 const links=[
  {name:"AI Tools",href:"/ai-tools",children:[["AI Writing","/ai-tools/ai-writing-tools"],["Small Business AI","/ai-tools/ai-tools-for-small-business"]]},
  {name:"SEO Tools",href:"/category/seo",children:[["SEO Utilities","/category/seo"],["Website Technology Analyzer","/tools/website-tech-analyzer"]]},
+ {name:"Website Ideas",href:"/website-inspiration",children:[["Website Reference Finder","/website-inspiration"],["File Virus Scanner","/file-virus-scanner"]]},
  {name:"Software",href:"/software",children:[["Software Directory","/software"],["Compare Tools","/software/compare?tools=chatgpt,canva"]]},
  {name:"Guides",href:"/blog",children:[["All Guides","/blog"],["AI Guides","/ai-tools"],["Hosting Guides","/hosting"]]}
 ];
@@ -26,6 +27,6 @@ export default function Header(){
    </nav>
    <div className="flex shrink-0 items-center gap-2"><Link href="/software" aria-label="Search tools" className="rounded-lg p-2 text-slate-800 hover:bg-violet-50 hover:text-violet-800"><Search size={19}/></Link><ThemeToggle/><Link href="/contact" className="hidden items-center gap-1.5 rounded-lg border border-violet-500 px-3.5 py-2.5 text-xs font-extrabold text-violet-800 hover:bg-violet-50 sm:inline-flex">Submit Tool <Send size={13}/></Link><button aria-label="Toggle navigation" aria-expanded={open} className="rounded-lg border border-slate-200 p-2 text-slate-700 xl:hidden" onClick={()=>setOpen(!open)}>{open?<X size={19}/>:<Menu size={19}/>}</button></div>
   </div>
-  {open&&<nav className="border-t border-violet-100 bg-white px-5 py-3 shadow-lg xl:hidden"><Link href="/" onClick={()=>setOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-bold text-violet-800">Home</Link>{[["AI Tools","/ai-tools"],["SEO Tools","/category/seo"],["Software","/software"],["Guides","/blog"],["Blog","/blog"],["About","/about"],["Contact","/contact"],["Submit Tool","/contact"]].map(([label,href])=><Link key={label} href={href} onClick={()=>setOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-violet-50">{label}</Link>)}</nav>}
+  {open&&<nav className="border-t border-violet-100 bg-white px-5 py-3 shadow-lg xl:hidden"><Link href="/" onClick={()=>setOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-bold text-violet-800">Home</Link>{[["AI Tools","/ai-tools"],["SEO Tools","/category/seo"],["Website Ideas","/website-inspiration"],["File Virus Scanner","/file-virus-scanner"],["Software","/software"],["Guides","/blog"],["Blog","/blog"],["About","/about"],["Contact","/contact"],["Submit Tool","/contact"]].map(([label,href])=><Link key={label} href={href} onClick={()=>setOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-violet-50">{label}</Link>)}</nav>}
  </header>;
 }
