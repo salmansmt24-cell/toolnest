@@ -3,6 +3,7 @@ import base64,hashlib,hmac,http.server,json,os,socket,subprocess,threading,time
 HOST="0.0.0.0"; PORT=int(os.environ.get("PORT","8080")); MAX=100*1024*1024
 ALLOW=os.environ.get("ALLOWED_ORIGIN","")
 SECRET=os.environ.get("CLAMAV_SCANNER_SECRET","")
+REQUESTS={}
 def authorized(handler):
  token=handler.headers.get("Authorization","").removeprefix("Bearer ").strip()
  try:
@@ -47,6 +48,10 @@ class H(http.server.BaseHTTPRequestHandler):
  def do_POST(self):
   if self.path!="/scan": return self.reply(404,{"message":"Not found"})
   if not authorized(self): return self.reply(401,{"message":"A valid short-lived scan token is required."})
+  now=time.time(); ip=self.client_address[0]
+  recent=[stamp for stamp in REQUESTS.get(ip,[]) if now-stamp<60]
+  if len(recent)>=10: return self.reply(429,{"message":"Scan rate limit reached. Try again in a minute."})
+  REQUESTS[ip]=recent+[now]
   try:
    n=int(self.headers.get("Content-Length","0"))
    if n<1 or n>MAX: return self.reply(413,{"message":"Upload must be 1 byte to 100 MB."})
