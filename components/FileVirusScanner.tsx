@@ -4,6 +4,7 @@ import {AlertTriangle,CheckCircle2,FileArchive,FileSearch,LoaderCircle,ShieldAle
 type ScanResult={status:"clean"|"infected";message?:string;threats?:string[];engine?:string;scannedAt?:string};
 const MAX_BYTES=100*1024*1024;
 const scannerUrl=process.env.NEXT_PUBLIC_CLAMAV_SCANNER_URL;
+const scannerUrl=process.env.NEXT_PUBLIC_CLAMAV_SCANNER_URL;
 export default function FileVirusScanner(){
  const input=useRef<HTMLInputElement>(null);
  const [file,setFile]=useState<File|null>(null);
