@@ -300,3 +300,22 @@ main:not([data-toolnest-legacy]) [class*="dark:border-emerald"]{border-color:#59
 .tn-home .tn-file-scan-copy>small{color:#596078;font-size:12px;line-height:1.5}
 .tn-home .tn-file-scan-cta{display:inline-flex;align-items:center;gap:7px;border-radius:10px;background:#5426c8;padding:11px 15px;color:white;font-size:12px;font-weight:800;white-space:nowrap}
 @media(max-width:700px){.tn-home .tn-section{padding-block:20px}.tn-home .tn-file-scan-banner{align-items:flex-start;flex-wrap:wrap;padding:15px;gap:12px}.tn-home .tn-file-scan-copy{min-width:calc(100% - 64px)}.tn-home .tn-file-scan-cta{margin-left:60px}.tn-home .tn-file-scan-copy>b{font-size:14px}.tn-home .tn-file-scan-copy>small{font-size:11px}}
+
+
+/* Compact hero spacing — homepage only, preserving the approved purple styling. */
+.tn-home .tn-hero{height:270px}
+.tn-home .tn-hero-inner{gap:12px}
+.tn-home .tn-hero-copy{padding-left:12px}
+.tn-home .tn-hero h1{margin:8px 0 10px}
+.tn-home .tn-search{margin-top:11px}
+.tn-home .tn-popular{margin-top:8px}
+@media(max-width:700px){
+  .tn-home .tn-hero{height:auto;min-height:480px}
+  .tn-home .tn-hero-inner{gap:0;padding-top:16px}
+  .tn-home .tn-hero-copy{padding-left:0}
+  .tn-home .tn-hero h1{margin:7px 0 9px}
+  .tn-home .tn-hero-copy>p{line-height:1.4}
+  .tn-home .tn-search{margin-top:10px}
+  .tn-home .tn-popular{margin-top:8px}
+  .tn-home .tn-hero-art{height:220px;margin-top:0;transform:scale(.88);transform-origin:top center}
+}
