@@ -10,8 +10,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Scanner signing is not configured on the server." }, { status: 503 });
   }
   const origin = request.headers.get("origin");
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!origin || !siteUrl || origin !== new URL(siteUrl).origin) {
+  const allowedOrigin = process.env.CLAMAV_ALLOWED_ORIGIN || process.env.NEXT_PUBLIC_SITE_URL;
+  if (!origin || !allowedOrigin || origin !== new URL(allowedOrigin).origin) {
     return NextResponse.json({ message: "Origin is not allowed." }, { status: 403 });
   }
   const now = Math.floor(Date.now() / 1000);
