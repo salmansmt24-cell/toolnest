@@ -1,7 +1,18 @@
 #!/usr/bin/env python3
-import http.server,json,os,socket,subprocess,threading,time
+import base64,hashlib,hmac,http.server,json,os,socket,subprocess,threading,time
 HOST="0.0.0.0"; PORT=int(os.environ.get("PORT","8080")); MAX=100*1024*1024
 ALLOW=os.environ.get("ALLOWED_ORIGIN","")
+SECRET=os.environ.get("CLAMAV_SCANNER_SECRET","")
+def authorized(handler):
+ token=handler.headers.get("Authorization","").removeprefix("Bearer ").strip()
+ try:
+  payload,sig=token.split(".",1)
+  expected=hmac.new(SECRET.encode(),payload.encode(),hashlib.sha256).digest()
+  supplied=base64.urlsafe_b64decode(sig+"="*((4-len(sig)%4)%4))
+  if not SECRET or len(SECRET)<32 or not hmac.compare_digest(expected,supplied): return False
+  data=json.loads(base64.urlsafe_b64decode(payload+"="*((4-len(payload)%4)%4)))
+  return int(data.get("exp",0))>=int(time.time()) and data.get("origin")==ALLOW and handler.headers.get("Origin")==ALLOW
+ except Exception: return False
 def daemon():
  subprocess.run(["freshclam"],check=False,timeout=900)
  subprocess.Popen(["clamd","--foreground=true"])
@@ -35,6 +46,7 @@ class H(http.server.BaseHTTPRequestHandler):
   else: self.reply(404,{"message":"Not found"})
  def do_POST(self):
   if self.path!="/scan": return self.reply(404,{"message":"Not found"})
+  if not authorized(self): return self.reply(401,{"message":"A valid short-lived scan token is required."})
   try:
    n=int(self.headers.get("Content-Length","0"))
    if n<1 or n>MAX: return self.reply(413,{"message":"Upload must be 1 byte to 100 MB."})
@@ -47,5 +59,6 @@ class H(http.server.BaseHTTPRequestHandler):
   except Exception as e: return self.reply(500,{"message":"Scanner service error: "+str(e)})
  def log_message(self,*args): pass
 if __name__=="__main__":
+ if not ALLOW or not SECRET or len(SECRET)<32: raise RuntimeError("ALLOWED_ORIGIN and a 32+ character CLAMAV_SCANNER_SECRET are required")
  daemon()
  http.server.ThreadingHTTPServer((HOST,PORT),H).serve_forever()
