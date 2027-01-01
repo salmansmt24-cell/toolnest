@@ -319,3 +319,7 @@ main:not([data-toolnest-legacy]) [class*="dark:border-emerald"]{border-color:#59
   .tn-home .tn-popular{margin-top:8px}
   .tn-home .tn-hero-art{height:220px;margin-top:0;transform:scale(.88);transform-origin:top center}
 }
+
+
+/* Increase desktop hero height while keeping the compact mobile layout unchanged. */
+@media(min-width:701px){.tn-home .tn-hero{height:330px}.tn-home .tn-hero-art{height:310px}}
