@@ -141,7 +141,7 @@ export default function HostingerReviewPage() {
         <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-slate-600 dark:text-slate-300">
           <li>Select your country and the exact plan you intend to buy.</li>
           <li>Record the amount due today and the renewal amount.</li>
-          <li>Read the plan's resource limits and backup details.</li>
+          <li>Read the plan&apos;s resource limits and backup details.</li>
           <li>Confirm tax, payment options, refund eligibility and exclusions.</li>
           <li>Save a copy of the order summary and terms shown at checkout.</li>
         </ol>

@@ -1,62 +1,109 @@
 import Link from "next/link";
-import { ArrowRight, Check, Sparkles, ShieldCheck, Zap, Image as ImageIcon, FileText, Code2, Search as SearchIcon, Globe2, WandSparkles } from "lucide-react";
-import SearchTools from "@/components/SearchTools";
-import { categories, tools } from "@/lib/tools";
+import { ArrowRight, Search, Sparkles, Bot, Palette, BookOpen, SearchCheck, Code2, BriefcaseBusiness, LayoutGrid, Scale, Globe2, ChartNoAxesCombined, Rocket, FileText, Heart, Star, Send, CheckCircle2, Image as ImageIcon, ShieldCheck, PenLine, BarChart3, FileSearch, Code, Grid2X2, Globe, WandSparkles } from "lucide-react";
+import { tools } from "@/lib/tools";
+import { softwareListings } from "@/lib/software";
 
-const categoryIcons = [ImageIcon, FileText, Globe2, Code2, SearchIcon];
-const featured = ["image-compressor", "merge-pdf", "qr-code-generator", "word-counter"].map((slug) => tools.find((tool) => tool.slug === slug)).filter(Boolean);
+const categoryCards=[
+ {name:"AI Tools",desc:"AI assistants & automation",href:"/ai-tools",icon:Sparkles,tone:"violet"},
+ {name:"SEO Tools",desc:"Improve search visibility",href:"/category/seo",icon:SearchCheck,tone:"green"},
+ {name:"Website Tools",desc:"Analyze & optimize websites",href:"/tools/website-tech-analyzer",icon:Globe2,tone:"sky"},
+ {name:"Content Tools",desc:"Write, edit & create",href:"/software",icon:Palette,tone:"pink"},
+ {name:"Marketing Tools",desc:"Grow your audience",href:"/software",icon:ChartNoAxesCombined,tone:"amber"},
+ {name:"Business Tools",desc:"Work smarter every day",href:"/software",icon:BriefcaseBusiness,tone:"blue"},
+ {name:"Developer Tools",desc:"Build & format faster",href:"/tools/json-formatter",icon:Code2,tone:"cyan"},
+ {name:"Productivity",desc:"Organize your workflow",href:"/software/notion",icon:LayoutGrid,tone:"orange"},
+];
+const tones:Record<string,string>={violet:"bg-[#f4eaff] text-[#7745ef]",green:"bg-[#e8faec] text-[#10a84a]",sky:"bg-[#e8f5ff] text-[#1497e8]",pink:"bg-[#fff0f5] text-[#f34b81]",amber:"bg-[#fff3e2] text-[#e28b19]",blue:"bg-[#e8f4ff] text-[#2878d8]",cyan:"bg-[#e8fbff] text-[#1197aa]",orange:"bg-[#f8eaff] text-[#7546e8]"};
+const logoPalette:Record<string,string>={chatgpt:"#10a37f",canva:"#00c4cc",grammarly:"#15c39a",notion:"#111111",perplexity:"#20b8c5",gemini:"#4285f4",claude:"#d97757"};
+function BrandMark({slug,name,size="md"}:{slug:string;name:string;size?:"sm"|"md"|"lg"}) {
+ const dim=size==="lg"?"h-[62px] w-[62px]":size==="sm"?"h-[42px] w-[42px]":"h-[54px] w-[54px]";
+ return <span className={"tn-brandmark "+dim} aria-label={name+" logo"}>
+  {slug==="chatgpt"&&<svg viewBox="0 0 48 48" role="img" aria-label="OpenAI"><g fill="none" stroke={logoPalette.chatgpt} strokeWidth="3.3" strokeLinecap="round" strokeLinejoin="round"><path d="M19 8.5a8 8 0 0 1 13.5 5.7l4.4 2.5a8 8 0 0 1-2.2 14.8v5.1a8 8 0 0 1-13.6 5.6l-4.4-2.5a8 8 0 0 1-11.3-9.2l-4.4-2.5a8 8 0 0 1 2.2-14.8V8.1a8 8 0 0 1 13.6-5.6Z" transform="translate(3 2) scale(.88)"/><path d="m17 14 14 8v12M10 27l14 8 14-8M17 14v12l-7 4"/></g></svg>}
+  {slug==="canva"&&<span className="tn-canva-word">Canva</span>}
+  {slug==="grammarly"&&<span className="tn-grammarly">G</span>}
+  {slug==="notion"&&<span className="tn-notion">N</span>}
+  {slug==="perplexity"&&<svg viewBox="0 0 48 48" role="img" aria-label="Perplexity"><g fill="none" stroke={logoPalette.perplexity} strokeWidth="2.5" strokeLinejoin="round"><path d="M24 3v42M3 24h42M9 9l30 30M39 9 9 39M17 10h14v28H17z"/><path d="M17 17 8 24l9 7M31 17l9 7-9 7"/></g></svg>}
+  {slug==="gemini"&&<svg viewBox="0 0 48 48" role="img" aria-label="Google Gemini"><defs><linearGradient id="geminiMark" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#4285f4"/><stop offset=".48" stopColor="#9b72cb"/><stop offset="1" stopColor="#fbbc04"/></linearGradient></defs><path d="M24 3C27 14 34 21 45 24 34 27 27 34 24 45 21 34 14 27 3 24 14 21 21 14 24 3Z" fill="url(#geminiMark)"/></svg>}
+  {slug==="claude"&&<svg viewBox="0 0 48 48" role="img" aria-label="Claude"><g fill={logoPalette.claude} transform="translate(24 24)">{Array.from({length:12},(_,i)=><rect key={i} x="-2" y="-21" width="4" height="12" rx="2" transform={"rotate("+(i*30)+")"}/>)}</g></svg>}
+ </span>;
+}
+function SectionHeading({icon:Icon,title,description,href,link}:{icon:React.ComponentType<{size?:number;className?:string}>;title:string;description:string;href:string;link:string}){return <div className="tn-section-heading"><div><h2><Icon size={21}/>{title}</h2><p>{description}</p></div><Link href={href}>{link} <ArrowRight size={14}/></Link></div>}
+const guides=[
+ {title:"ChatGPT for Beginners: Complete Guide",desc:"Learn how to use ChatGPT effectively with simple steps.",href:"/ai-tools/ai-writing-tools",label:"AI GUIDE",kind:"chatgpt"},
+ {title:"SEO Tools Guide: Boost Your Website",desc:"Discover practical SEO utilities for your website workflow.",href:"/category/seo",label:"SEO GUIDE",kind:"seo"},
+ {title:"Canva Tutorial: Design Like a Pro",desc:"Explore design workflows and software for visual content.",href:"/software/canva",label:"DESIGN",kind:"canva"},
+];
+const seoTiles=[
+ {name:"Meta Tag Preview",slug:"meta-tag-preview",icon:FileText,tone:"sky",active:true},
+ {name:"Keyword Density",slug:"",icon:Search,tone:"green",active:false},
+ {name:"Sitemap Generator",slug:"",icon:Grid2X2,tone:"blue",active:false},
+ {name:"Robots.txt Generator",slug:"robots-txt-generator",icon:ShieldCheck,tone:"violet",active:true},
+ {name:"Schema Markup Generator",slug:"schema-markup-generator",icon:Code,tone:"orange",active:true},
+ {name:"SERP Preview",slug:"",icon:FileSearch,tone:"sky",active:false},
+ {name:"Broken Link Checker",slug:"",icon:CheckCircle2,tone:"amber",active:false},
+];
+export default function Home(){
+ const popular=["chatgpt","canva","grammarly","notion","perplexity"].map(slug=>softwareListings.find(item=>item.slug===slug)).filter((item):item is NonNullable<typeof item>=>Boolean(item));
+ return <main className="tn-home">
+  <section className="tn-hero">
+   <div className="site-shell tn-hero-inner">
+    <div className="tn-hero-copy">
+     <span className="tn-kicker"><Rocket size={14}/> Your Ultimate Toolkit</span>
+     <h1>Discover the Best<br/><span>AI Tools</span> &amp; Software</h1>
+     <p>Find, compare and explore the most powerful tools for productivity,<br className="hidden lg:block"/> creativity and business growth – all in one place.</p>
+     <form action="/software" method="get" className="tn-search"><Search size={18}/><input name="q" aria-label="Search tools and software" placeholder="Search for tools... (e.g. ChatGPT, SEO, Canva)"/><button>Search</button></form>
+     <div className="tn-popular"><b>Popular:</b>{["ChatGPT","Canva","Grammarly","Notion","Hostinger"].map(name=><Link key={name} href={name==="Hostinger"?"/hosting":"/software/"+name.toLowerCase()}>{name}</Link>)}</div>
+    </div>
+    <div className="tn-hero-art" aria-label="ToolNest laptop illustration surrounded by popular software logos">
+     <div className="tn-orb tn-orb-one"/><div className="tn-orb tn-orb-two"/>
+     <span className="tn-float tn-float-chat"><BrandMark slug="chatgpt" name="ChatGPT" size="lg"/></span>
+     <span className="tn-float tn-float-gem"><BrandMark slug="gemini" name="Google Gemini" size="lg"/></span>
+     <span className="tn-float tn-float-canva"><BrandMark slug="canva" name="Canva" size="lg"/></span>
+     <span className="tn-float tn-float-notion"><BrandMark slug="notion" name="Notion" size="lg"/></span>
+     <span className="tn-float tn-float-bars"><span className="tn-analytics"><BarChart3 size={28}/></span></span>
+     <span className="tn-float tn-float-rocket"><Rocket size={43}/></span>
+     <div className="tn-laptop"><div className="tn-screen"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 29.5 27.5 9.8a6.5 6.5 0 0 1 9 0L57 29.2l-7.3 7.5-17.7-17-17.8 17.1L7 29.5Z" fill="white"/><path d="M14 35.2 32 18.1l18 17.1v17.1H37.8V39.8H26.2v12.5H14V35.2Z" fill="white"/></svg><strong>ToolNest</strong></div><div className="tn-laptop-base"><span/></div></div>
+     <Sparkles className="tn-spark tn-spark-a"/><Sparkles className="tn-spark tn-spark-b"/>
+    </div>
+   </div>
+  </section>
+  <section className="site-shell tn-section pt-0">
+   <div className="grid gap-4 rounded-3xl border border-violet-200 bg-gradient-to-r from-[#f5f0ff] via-white to-[#eee7ff] p-6 dark:border-violet-900 dark:from-[#1b1530] dark:via-[#171326] dark:to-[#21183a] md:grid-cols-[1fr_auto] md:items-center md:p-8">
+    <div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-violet-700 dark:text-violet-300">For client projects</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 dark:text-white">Find website ideas. Check files for threats.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">Explore real website references by project category, or scan a file with the ClamAV security tool.</p></div>
+    <div className="flex flex-wrap gap-2"><Link href="/website-inspiration" className="inline-flex items-center gap-2 rounded-xl bg-violet-700 px-4 py-3 text-sm font-bold text-white hover:bg-violet-800">Website Reference Finder <ArrowRight size={15}/></Link><Link href="/file-virus-scanner" className="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-white px-4 py-3 text-sm font-bold text-violet-800 hover:bg-violet-50 dark:border-violet-800 dark:bg-[#211a36] dark:text-violet-200">File Virus Scanner <ShieldCheck size={15}/></Link></div>
+   </div>
+  </section>
+  <section className="site-shell tn-section">
+   <SectionHeading icon={LayoutGrid} title="Browse by Category" description="Explore tools across different categories" href="/categories" link="View All Categories"/>
+   <div className="tn-categories">{categoryCards.map(({name,desc,href,icon:Icon,tone})=><Link key={name} href={href} className={"tn-category "+tone}><Icon size={24}/><b>{name}</b><small>{desc}</small></Link>)}</div>
+  </section>
+  <section className="site-shell tn-section">
+   <SectionHeading icon={Star} title="Popular Tools" description="Most loved and trusted tools by our community" href="/software" link="View All Tools"/>
+   <div className="tn-products">{popular.map(item=><article key={item.slug} className="tn-product"><BrandMark slug={item.slug} name={item.name}/><h3>{item.name}</h3><p>{item.summary}</p><div className="tn-product-bottom"><span className="tn-free">Explore</span><Link href={"/software/"+item.slug}>View Details <ArrowRight size={13}/></Link></div></article>)}</div>
+  </section>
+  <section className="site-shell tn-section tn-compare-wrap">
+   <Link href="/software/compare?tools=chatgpt,canva,grammarly,notion" className="tn-compare"><span className="tn-compare-icon"><Scale size={47}/></span><span className="tn-compare-copy"><b>Compare Tools</b><small>See the differences and choose the best tool for your needs.</small><em>Start Comparison <ArrowRight size={14}/></em></span><span className="tn-compare-logos"><BrandMark slug="chatgpt" name="ChatGPT"/><BrandMark slug="claude" name="Claude"/><BrandMark slug="gemini" name="Gemini"/><BrandMark slug="canva" name="Canva"/><BrandMark slug="notion" name="Notion"/><i>VS</i></span></Link>
+  </section>
+  <section className="site-shell tn-section">
+   <SectionHeading icon={BookOpen} title="Guides & Resources" description="Helpful guides, tips and tutorials to get the most out of these tools." href="/blog" link="View All Guides"/>
+   <div className="tn-guides">{guides.map(g=><Link href={g.href} key={g.title} className="tn-guide"><span className={"tn-guide-art "+g.kind}>{g.kind==="chatgpt"?<><div className="tn-mini-laptop"><BrandMark slug="chatgpt" name="ChatGPT"/></div></>:g.kind==="seo"?<><span className="tn-seo-glass"><Search size={38}/></span><b>SEO</b></>:<><div className="tn-mini-laptop canva"><BrandMark slug="canva" name="Canva"/></div></>}</span><span className="tn-guide-copy"><small>{g.label}</small><b>{g.title}</b><span>{g.desc}</span><em>Read More <ArrowRight size={12}/></em></span></Link>)}</div>
+  </section>
+  <section className="site-shell tn-section">
+   <SectionHeading icon={ChartNoAxesCombined} title="SEO Tools" description="Powerful SEO utilities to improve your website performance" href="/category/seo" link="View All SEO Tools"/>
+   <div className="tn-seo-grid">{seoTiles.map(({name,slug,icon:Icon,tone,active})=>{const content=<><span className={"tn-seo-icon "+tone}><Icon size={20}/></span><b>{name}</b>{!active&&<small>Coming soon</small>}</>;return active?<Link key={name} href={"/tools/"+slug} className="tn-seo-tile">{content}</Link>:<div key={name} className="tn-seo-tile inactive" aria-disabled="true">{content}</div>})}</div>
+  </section>
+  <section className="site-shell tn-section">
+   <SectionHeading icon={Heart} title="Explore ToolNest" description="Discover tools, compare options and learn how to use them." href="/about" link="About ToolNest"/>
+   <div className="tn-benefits"><article><span><SearchCheck size={23}/></span><b>Discover useful tools</b><p>Explore software and browser-based utilities for everyday tasks.</p></article><article><span><Scale size={23}/></span><b>Compare your options</b><p>Review practical use cases, strengths and considerations before choosing.</p></article><article><span><BookOpen size={23}/></span><b>Learn with guides</b><p>Find helpful resources to make better use of digital tools.</p></article></div>
+  </section>
 
-export default function Home() {
-  return (
-    <main>
-      <section className="relative isolate overflow-hidden bg-[#f7f8f4] dark:bg-[#0c1724]">
-        <div className="absolute inset-0 -z-10 opacity-70" style={{backgroundImage:"radial-gradient(#c8d4c8 1px, transparent 1px)",backgroundSize:"24px 24px"}} />
-        <div className="absolute -right-32 -top-32 -z-10 h-[34rem] w-[34rem] rounded-full bg-[#d9e9dc] blur-3xl dark:bg-emerald-950/40" />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-16 md:grid-cols-[1.05fr_.95fr] md:pb-28 md:pt-24">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-900/10 bg-white/80 px-4 py-2 text-xs font-bold tracking-wide text-emerald-800 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-emerald-200"><Sparkles size={14}/> YOUR EVERYDAY DIGITAL TOOLKIT</div>
-            <h1 className="mt-7 max-w-2xl text-5xl font-black leading-[1.04] tracking-[-.055em] text-[#152c27] dark:text-white sm:text-6xl lg:text-7xl">Small tasks.<br/><span className="text-[#31835e] dark:text-emerald-300">Done beautifully.</span></h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 dark:text-slate-300 md:text-lg">A thoughtful collection of free tools for images, PDFs, text and everyday work. No clutter, no complicated setup—just get it done.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/tools" className="inline-flex items-center gap-2 rounded-xl bg-[#1d5b43] px-6 py-3.5 font-bold text-white shadow-lg shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:bg-[#174a36]">Explore all tools <ArrowRight size={18}/></Link>
-              <Link href="/categories" className="inline-flex items-center gap-2 rounded-xl border border-[#d7e0d7] bg-white/80 px-6 py-3.5 font-bold text-[#24483a] transition hover:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">Browse categories</Link>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-600 dark:text-slate-300">
-              <span className="inline-flex items-center gap-2"><Check size={16} className="text-emerald-600"/> Free to use</span>
-              <span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-emerald-600"/> Privacy-conscious</span>
-              <span className="inline-flex items-center gap-2"><Zap size={16} className="text-emerald-600"/> No signup needed</span>
-            </div>
-          </div>
-          <div className="relative mx-auto w-full max-w-xl">
-            <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-emerald-200/70 to-lime-100/40 blur-2xl dark:from-emerald-900/30 dark:to-lime-900/10"/>
-            <div className="relative rounded-[1.8rem] border border-white/80 bg-white/90 p-5 shadow-[0_28px_90px_-35px_rgba(20,58,43,.35)] backdrop-blur dark:border-slate-700 dark:bg-[#142437] sm:p-7">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-700"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-700 dark:text-emerald-300">ToolNest workspace</p><h2 className="mt-1 text-xl font-extrabold text-[#1c3029] dark:text-white">What are we doing today?</h2></div><span className="rounded-xl bg-emerald-50 p-3 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"><WandSparkles size={22}/></span></div>
-              <div className="mt-5 flex flex-col gap-1">
-                {[{name:"Image Compressor",desc:"Make images lighter",icon:ImageIcon,slug:"image-compressor",tone:"bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300"},{name:"Merge PDF",desc:"Combine documents",icon:FileText,slug:"merge-pdf",tone:"bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"},{name:"QR Code Generator",desc:"Create a QR in seconds",icon:Globe2,slug:"qr-code-generator",tone:"bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300"},{name:"Word Counter",desc:"Count words instantly",icon:Code2,slug:"word-counter",tone:"bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300"}].map(item=>{const Icon=item.icon;return <Link key={item.slug} href={"/tools/"+item.slug} className="group flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-emerald-50 dark:hover:bg-emerald-950/30"><span className={"inline-flex shrink-0 rounded-xl p-2.5 "+item.tone}><Icon size={18}/></span><span className="min-w-0"><h3 className="font-bold text-slate-800 group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">{item.name}</h3><p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">{item.desc}</p></span><ArrowRight size={16} className="ml-auto shrink-0 text-slate-400 group-hover:text-emerald-700"/></Link>})}
-              </div>
-              <Link href="/tools" className="mt-4 flex items-center justify-between rounded-xl bg-[#f3f7f2] px-4 py-3 text-sm font-bold text-[#285840] transition hover:bg-[#e8f1e8] dark:bg-slate-800 dark:text-emerald-200"><span>Explore {tools.length} useful tools</span><ArrowRight size={17}/></Link>
-            </div>
-            <div className="absolute -bottom-5 -left-5 hidden items-center gap-3 rounded-2xl border border-white bg-white px-4 py-3 shadow-xl dark:border-slate-700 dark:bg-slate-800 sm:flex"><span className="rounded-full bg-emerald-100 p-2 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><ShieldCheck size={18}/></span><div><p className="text-xs font-bold text-slate-800 dark:text-white">Simple by design</p><p className="text-[11px] text-slate-500">Less friction, more focus</p></div></div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-5 py-16 md:py-20">
-        <div className="mx-auto mb-9 max-w-2xl text-center"><p className="text-xs font-extrabold uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300">Find your tool</p><h2 className="mt-3 text-3xl font-black tracking-tight text-slate-900 dark:text-white md:text-4xl">What would you like to get done?</h2><p className="mt-3 text-slate-500 dark:text-slate-400">Search, filter, and launch the right tool in seconds.</p></div>
-        <SearchTools/>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-5 pb-20">
-        <div className="mb-7 flex items-end justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300">Organised for you</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900 dark:text-white md:text-3xl">Browse by category</h2></div><Link href="/categories" className="text-sm font-bold text-emerald-700 hover:underline dark:text-emerald-300">View all <ArrowRight className="ml-1 inline" size={15}/></Link></div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{categories.map((category,index)=>{const Icon=categoryIcons[index]||WandSparkles;return <Link key={category.slug} href={"/category/"+category.slug} className="group rounded-2xl border border-slate-200/80 bg-white p-5 transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-950/5 dark:border-slate-700 dark:bg-[#142033]"><span className="inline-flex rounded-xl bg-[#edf5ee] p-3 text-[#28704d] dark:bg-emerald-950/50 dark:text-emerald-300"><Icon size={22}/></span><h3 className="mt-4 font-extrabold text-slate-900 group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">{category.name}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-slate-500 dark:text-slate-400">{category.description}</p><p className="mt-4 text-xs font-bold text-emerald-700 dark:text-emerald-300">{tools.filter(tool=>tool.category===category.slug).length} tools <span className="transition group-hover:translate-x-1 inline-block">→</span></p></Link>})}</div>
-      </section>
-      <section className="mx-auto max-w-7xl px-5 pb-20"><div className="overflow-hidden rounded-[2rem] bg-[#173f31] px-7 py-10 text-white md:flex md:items-center md:justify-between md:px-12 md:py-12"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-emerald-200">Make room for better work</p><h2 className="mt-3 text-2xl font-black md:text-3xl">Your next task starts here.</h2><p className="mt-3 max-w-xl text-sm leading-7 text-emerald-100/80">Useful tools, clear workflows, and a calmer way to get everyday things done.</p></div><Link href="/tools" className="mt-7 inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#173f31] transition hover:-translate-y-0.5 hover:bg-emerald-50 md:mt-0">Start exploring <ArrowRight size={17}/></Link></div></section>
-      <section className="mx-auto max-w-7xl px-5 pb-16">
-        <div className="rounded-[2rem] border border-emerald-100 bg-[#f1f7f1] p-7 dark:border-slate-700 dark:bg-[#142033] md:flex md:items-center md:justify-between md:gap-8 md:p-10">
-          <div><p className="text-xs font-extrabold uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300">Explore beyond free utilities</p><h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900 dark:text-white md:text-3xl">Discover AI & software tools.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">Browse software for writing, research, design, productivity and marketing. Compare use cases and limitations before choosing.</p></div>
-          <Link href="/software" className="mt-6 inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#1d5b43] px-5 py-3 font-bold text-white transition hover:bg-[#174a36] md:mt-0">Explore software directory <ArrowRight size={17}/></Link>
-        </div>
-      </section>
-    </main>
-  );
+  <section className="site-shell tn-section tn-file-scan-wrap">
+   <Link href="/file-virus-scanner" className="tn-file-scan-banner">
+    <span className="tn-file-scan-icon"><ShieldCheck size={27}/></span>
+    <span className="tn-file-scan-copy"><b>File Virus Scanner</b><small>Check documents and archives with a ClamAV-powered malware scan.</small></span>
+    <span className="tn-file-scan-cta">Scan a file <ArrowRight size={15}/></span>
+   </Link>
+  </section>
+  <section className="site-shell tn-section tn-newsletter-wrap"><div className="tn-newsletter"><span className="tn-news-icon"><Send size={31}/></span><span className="tn-news-copy"><b>Stay Updated with ToolNest</b><small>Get the latest tools, guides and tips straight to your inbox.</small></span><Link href="/blog">Explore Guides <ArrowRight size={14}/></Link><span className="tn-envelope" aria-hidden="true">✉</span></div></section>
+ </main>;
 }

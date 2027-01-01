@@ -15,7 +15,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 export default async function Page({params}:Props){
   const {slug}=await params;const t=getTool(slug);if(!t)notFound();
   if(slug==='website-tech-analyzer'){
-    return <main className="w-full px-4 py-8 sm:px-6 lg:px-8 xl:px-10">
+    return <main data-toolnest-legacy="website-tech-analyzer" className="w-full px-4 py-8 sm:px-6 lg:px-8 xl:px-10">
       <ToolUsageTracker slug={slug}/>
       <ToolRunner slug={slug}/>
     </main>;

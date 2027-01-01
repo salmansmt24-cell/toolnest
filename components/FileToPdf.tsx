@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, PDFFont, StandardFonts, rgb } from "pdf-lib";
 import JSZip from "jszip";
 import * as XLSX from "xlsx";
 import { FileText, Download, AlertCircle, CheckCircle2 } from "lucide-react";
@@ -45,7 +45,7 @@ function wrapText(value: string, max = 88) {
   }
   return output;
 }
-function addTextPages(pdf: PDFDocument, title: string, content: string, font: any, bold: any) {
+function addTextPages(pdf: PDFDocument, title: string, content: string, font: PDFFont, bold: PDFFont) {
   const lines = wrapText(content);
   let page = pdf.addPage([PAGE.width,PAGE.height]);
   let y = PAGE.height-46;
