@@ -3,6 +3,7 @@ import {useRef,useState} from "react";
 import {AlertTriangle,CheckCircle2,FileArchive,FileSearch,LoaderCircle,ShieldAlert,ShieldCheck,UploadCloud} from "lucide-react";
 type ScanResult={status:"clean"|"infected";message?:string;threats?:string[];engine?:string;scannedAt?:string};
 const MAX_BYTES=100*1024*1024;
+const scannerUrl=process.env.NEXT_PUBLIC_CLAMAV_SCANNER_URL;
 export default function FileVirusScanner(){
  const input=useRef<HTMLInputElement>(null);
  const [file,setFile]=useState<File|null>(null);
@@ -15,7 +16,11 @@ export default function FileVirusScanner(){
   if(file.size>MAX_BYTES){setError("File exceeds the 100 MB upload limit.");return;}
   setBusy(true);
   try{
-   const response=await fetch("/api/file-scan",{method:"POST",headers:{"Content-Type":"application/octet-stream","X-File-Name":encodeURIComponent(file.name)},body:file});
+   if(!scannerUrl)throw new Error("ClamAV scanner host is not deployed or configured yet.");
+   const tokenResponse=await fetch("/api/file-scan-token",{method:"POST",cache:"no-store"});
+   const tokenData=await tokenResponse.json();
+   if(!tokenResponse.ok||!tokenData.token)throw new Error(tokenData.message||"Could not authorize scanner upload.");
+   const response=await fetch(scannerUrl.replace(/\/$/,"")+"/scan",{method:"POST",headers:{"Content-Type":"application/octet-stream","Authorization":"Bearer "+tokenData.token,"X-File-Name":encodeURIComponent(file.name)},body:file});
    const data=await response.json();
    if(!response.ok)throw new Error(data.message||"Scanner could not complete the scan.");
    if(data.status!=="clean"&&data.status!=="infected")throw new Error("Unrecognized scanner result.");
