@@ -67,6 +67,12 @@ export default function Home(){
     </div>
    </div>
   </section>
+  <section className="site-shell tn-section pt-0">
+   <div className="grid gap-4 rounded-3xl border border-violet-200 bg-gradient-to-r from-[#f5f0ff] via-white to-[#eee7ff] p-6 dark:border-violet-900 dark:from-[#1b1530] dark:via-[#171326] dark:to-[#21183a] md:grid-cols-[1fr_auto] md:items-center md:p-8">
+    <div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-violet-700 dark:text-violet-300">For client projects</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 dark:text-white">Find website ideas. Check files for threats.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">Explore real website references by project category, or scan a file with the ClamAV security tool.</p></div>
+    <div className="flex flex-wrap gap-2"><Link href="/website-inspiration" className="inline-flex items-center gap-2 rounded-xl bg-violet-700 px-4 py-3 text-sm font-bold text-white hover:bg-violet-800">Website Reference Finder <ArrowRight size={15}/></Link><Link href="/file-virus-scanner" className="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-white px-4 py-3 text-sm font-bold text-violet-800 hover:bg-violet-50 dark:border-violet-800 dark:bg-[#211a36] dark:text-violet-200">File Virus Scanner <ShieldCheck size={15}/></Link></div>
+   </div>
+  </section>
   <section className="site-shell tn-section">
    <SectionHeading icon={LayoutGrid} title="Browse by Category" description="Explore tools across different categories" href="/categories" link="View All Categories"/>
    <div className="tn-categories">{categoryCards.map(({name,desc,href,icon:Icon,tone})=><Link key={name} href={href} className={"tn-category "+tone}><Icon size={24}/><b>{name}</b><small>{desc}</small></Link>)}</div>
